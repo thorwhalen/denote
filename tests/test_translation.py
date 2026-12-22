@@ -72,3 +72,24 @@ def test_validate_param_max():
 def test_validate_param_choices():
     with pytest.raises(ValueError, match='not in'):
         validate_param('model', 'medium', {'choices': ['full', 'tiny']})
+
+
+def test_coerce_applies_to_default_as_to_a_passed_value():
+    param_map = {
+        "length": {"native_name": "length_ms", "coerce": lambda x: x * 1000, "default": 0.128}
+    }
+    translate = make_kwargs_translator(param_map)
+    assert translate() == {"length_ms": 128.0}
+    assert translate(length=0.05) == {"length_ms": 50.0}
+
+
+def test_basic_pitch_min_note_length_reaches_backend_in_ms():
+    from denote.backends.basic_pitch.config import BACKEND_CONFIG
+
+    translate = make_kwargs_translator(BACKEND_CONFIG["param_map"])
+    assert translate()["minimum_note_length"] == pytest.approx(128.0)
+
+
+def test_coerce_skips_a_none_default():
+    param_map = {"x": {"coerce": lambda x: x * 2, "default": None}}
+    assert make_kwargs_translator(param_map)() == {"x": None}
