@@ -93,3 +93,16 @@ def test_basic_pitch_min_note_length_reaches_backend_in_ms():
 def test_coerce_skips_a_none_default():
     param_map = {"x": {"coerce": lambda x: x * 2, "default": None}}
     assert make_kwargs_translator(param_map)() == {"x": None}
+
+
+def test_by_default_an_unknown_name_raises_and_a_listed_unsupported_one_warns():
+    translate = make_kwargs_translator({"segment_s": {}, "device": None})
+    with pytest.raises(ValueError, match="segmnet_s"):
+        translate(segmnet_s=1)
+    with pytest.warns(UserWarning, match="device"):
+        assert translate(device="cpu") == {}
+
+
+def test_an_unknown_policy_is_refused():
+    with pytest.raises(ValueError, match="on_unsupported"):
+        make_kwargs_translator({}, on_unsupported="rais")
