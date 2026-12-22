@@ -40,5 +40,8 @@ BACKEND_CONFIG = {
         # stem names to keep, e.g. ("vocals",); None keeps all (the model always computes
         # all four: this saves memory, not time)
         "sources": {"native_name": "sources", "default": None},
+        # names the other separators (or demucs itself) take: warned about, not refused
+        "segment": None,
+        "build_env": None,
     },
 }
