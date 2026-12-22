@@ -61,7 +61,7 @@
 - [denote.workers.demucs_mlx_worker](_autosummary/denote.workers.demucs_mlx_worker.html.md): demucs-mlx worker: HTDemucs on Apple’s MLX, run in the demucs_mlx environment.
 - [denote.workers.roformer_worker](_autosummary/denote.workers.roformer_worker.html.md): RoFormer worker: audio-separator’s RoFormer checkpoints, run in the roformer environment.
 - [For AI agents](ai-agents.html.md): denote ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 04:38 UTC from commit 74b0b9d on branch main, for denote ...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 19:38 UTC from commit b9f9011 on branch main, for denote ...
 
 ## Optional
 

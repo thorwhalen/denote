@@ -8,7 +8,7 @@ Parameter translation between normalized and native backend interfaces.
 |-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
 | [`validate_param`](#denote.translation.validate_param)(name, value, config)            | Validate a single parameter against its config constraints.             |
 
-### denote.translation.make_kwargs_translator(param_map, `*`, on_unsupported='warn')
+### denote.translation.make_kwargs_translator(param_map, `*`, on_unsupported=None)
 
 Create a function that translates normalized kwargs to native kwargs.
 
@@ -22,8 +22,10 @@ Create a function that translates normalized kwargs to native kwargs.
     - ’default’: Any — default value if not provided, given in the
       normalized unit (so it goes through ‘coerce’ too)
     - None — parameter is not supported by this backend
-  * **on_unsupported** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – What to do with params not in param_map.
-    ‘warn’ (default), ‘raise’, or ‘ignore’.
+  * **on_unsupported** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – What to do with a parameter the backend cannot take:
+    ‘raise’, ‘warn’ (and drop it) or ‘ignore’. By default a name that is not
+    in `param_map` (a typo, or another backend’s option) raises, and a
+    name `param_map` lists as unsupported (None) is warned about.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)
 * **Returns:**

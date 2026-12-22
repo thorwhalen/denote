@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-22 04:38 UTC** from commit 74b0b9d on branch main, for **denote 0.0.16** (from pyproject.toml).
+This documentation was built on **2026-12-22 19:38 UTC** from commit b9f9011 on branch main, for **denote 0.0.17** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.16) is behind the latest release on PyPI (0.0.17): `pip install denote` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 74b0b9d456feef17f6d586ba1c23e6ede00fceba |
+| Commit              | b9f9011b549a35a04901fc60b6b1ac0e538a544a |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/denote                                                             |
-| Run          | 50973450146                                                                   |
+| Run          | 51150798871                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 74b0b9d456feef17f6d586ba1c23e6ede00fceba (in the history of the built commit) |
+| Event commit | b9f9011b549a35a04901fc60b6b1ac0e538a544a (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.17, newer than the documented version (0.0.16).
+Latest release: 0.0.17, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/denote && cd denote
-git checkout 74b0b9d456feef17f6d586ba1c23e6ede00fceba
+git checkout b9f9011b549a35a04901fc60b6b1ac0e538a544a
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

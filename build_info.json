@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-22T04:38:22Z",
+  "built_at": "2026-12-22T19:38:21Z",
   "package": {
     "name": "denote",
-    "version": "0.0.16",
+    "version": "0.0.17",
     "display_name": "denote",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "74b0b9d456feef17f6d586ba1c23e6ede00fceba",
-    "short_commit": "74b0b9d",
+    "commit": "b9f9011b549a35a04901fc60b6b1ac0e538a544a",
+    "short_commit": "b9f9011",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/denote",
-    "commit_url": "https://github.com/thorwhalen/denote/commit/74b0b9d456feef17f6d586ba1c23e6ede00fceba",
+    "commit_url": "https://github.com/thorwhalen/denote/commit/b9f9011b549a35a04901fc60b6b1ac0e538a544a",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/denote",
-    "sha": "74b0b9d456feef17f6d586ba1c23e6ede00fceba",
+    "sha": "b9f9011b549a35a04901fc60b6b1ac0e538a544a",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "50973450146",
-    "run_url": "https://github.com/thorwhalen/denote/actions/runs/50973450146",
+    "run_id": "51150798871",
+    "run_url": "https://github.com/thorwhalen/denote/actions/runs/51150798871",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.17",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/denote && cd denote\ngit checkout 74b0b9d456feef17f6d586ba1c23e6ede00fceba\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/denote && cd denote\ngit checkout b9f9011b549a35a04901fc60b6b1ac0e538a544a\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.16) is behind the latest release on PyPI (0.0.17): `pip install denote` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }
