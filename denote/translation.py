@@ -7,7 +7,7 @@ from typing import Dict, Callable, Any, Optional
 def make_kwargs_translator(
     param_map: Dict[str, Optional[dict]],
     *,
-    on_unsupported: str = "warn",
+    on_unsupported: Optional[str] = None,
 ) -> Callable:
     """Create a function that translates normalized kwargs to native kwargs.
 
@@ -19,12 +19,20 @@ def make_kwargs_translator(
             - 'default': Any — default value if not provided, given in the
               normalized unit (so it goes through 'coerce' too)
             - None — parameter is not supported by this backend
-        on_unsupported: What to do with params not in param_map.
-            'warn' (default), 'raise', or 'ignore'.
+        on_unsupported: What to do with a parameter the backend cannot take:
+            'raise', 'warn' (and drop it) or 'ignore'. By default a name that is not
+            in ``param_map`` (a typo, or another backend's option) raises, and a
+            name ``param_map`` lists as unsupported (None) is warned about.
 
     Returns:
         A function that translates kwargs dicts.
     """
+    if on_unsupported not in (None, "raise", "warn", "ignore"):
+        raise ValueError(
+            f"on_unsupported is 'raise', 'warn' or 'ignore', not {on_unsupported!r}"
+        )
+    on_unknown = on_unsupported or "raise"
+    on_listed = on_unsupported or "warn"
     supported_names = {k for k, v in param_map.items() if v is not None}
 
     def translate(**kwargs) -> dict:
@@ -32,12 +40,12 @@ def make_kwargs_translator(
 
         for name, value in kwargs.items():
             if name not in param_map:
-                if on_unsupported == "raise":
+                if on_unknown == "raise":
                     raise ValueError(
                         f"Unsupported parameter: '{name}'. "
                         f"Supported: {sorted(supported_names)}"
                     )
-                elif on_unsupported == "warn":
+                elif on_unknown == "warn":
                     warnings.warn(
                         f"Parameter '{name}' is not supported by this backend "
                         f"and will be ignored.",
@@ -48,7 +56,12 @@ def make_kwargs_translator(
             config = param_map[name]
             if config is None:
                 # Explicitly unsupported
-                if on_unsupported == "warn":
+                if on_listed == "raise":
+                    raise ValueError(
+                        f"Unsupported parameter: '{name}'. "
+                        f"Supported: {sorted(supported_names)}"
+                    )
+                elif on_listed == "warn":
                     warnings.warn(
                         f"Parameter '{name}' is not supported by this backend.",
                         stacklevel=3,
