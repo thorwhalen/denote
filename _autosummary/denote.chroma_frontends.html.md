@@ -43,7 +43,7 @@ Decoder settings each front end was tuned with (GuitarSet dev takes), used when 
 passes none: Basic Pitch’s posteriors are sparse and already note-like, so no overtone
 templates, a softer match and a lower no-chord cosine.
 
-### denote.chroma_frontends.basic_pitch_chroma(y, sr, , hop_s, window_s, posterior='note', power=1.0)
+### denote.chroma_frontends.basic_pitch_chroma(y, sr, `*`, hop_s, window_s, posterior='note', power=1.0)
 
 Basic Pitch `posterior` (‘note’ or ‘onset’ or ‘contour’) folded to pitch classes, averaged
 to the `hop_s` grid; `power` compresses it (`< 1`) before the fold.

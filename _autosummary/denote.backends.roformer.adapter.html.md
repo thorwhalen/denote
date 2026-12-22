@@ -23,7 +23,7 @@ Bases: [`IsolatedSeparator`](denote.isolated.html.md#denote.isolated.IsolatedSep
 
 RoFormer separation: the default checkpoint gives ‘vocals’ and ‘other’.
 
-#### separate(audio, , sr=None, \*\*kwargs)
+#### separate(audio, `*`, sr=None, \*\*kwargs)
 
 Separate a mix with a RoFormer checkpoint (see `IsolatedSeparator.separate`).
 

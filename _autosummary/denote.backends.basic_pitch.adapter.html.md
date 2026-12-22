@@ -13,7 +13,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Basic Pitch adapter for polyphonic note transcription.
 
-#### transcribe(audio, , sr=None, \*\*kwargs)
+#### transcribe(audio, `*`, sr=None, \*\*kwargs)
 
 Transcribe audio to MIDI using Basic Pitch.
 

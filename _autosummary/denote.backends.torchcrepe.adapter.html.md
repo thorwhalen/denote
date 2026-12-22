@@ -23,7 +23,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 torchcrepe adapter for pitch/F0 estimation.
 
-#### get_pitch(audio, , sr=None, \*\*kwargs)
+#### get_pitch(audio, `*`, sr=None, \*\*kwargs)
 
 Estimate pitch from audio using CREPE.
 

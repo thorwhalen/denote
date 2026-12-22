@@ -115,7 +115,7 @@ Score time(s) sounding at recording time(s) `t`.
 
 Recording time(s) at which score time(s) `t` sound.
 
-### denote.align.align_audio(audio, reference, , sr=None, reference_sr=None, subsequence=False, transpose=0, frame_rate=10.0, audio_sr=22050)
+### denote.align.align_audio(audio, reference, `*`, sr=None, reference_sr=None, subsequence=False, transpose=0, frame_rate=10.0, audio_sr=22050)
 
 Align two recordings of the same music (a cover, a render, a remix).
 
@@ -140,7 +140,7 @@ a fidelity score for generated versions of a piece.
 * **Returns:**
   A [`ScoreAlignment`](#denote.align.ScoreAlignment) (`score_*` refers to `reference`).
 
-### denote.align.align_chroma(query, reference, , subsequence=True, transpose=0, frame_rate=10.0, steps=array([[1, 1], [1, 2], [2, 1]]), silent='uniform')
+### denote.align.align_chroma(query, reference, `*`, subsequence=True, transpose=0, frame_rate=10.0, steps=array([[1, 1], [1, 2], [2, 1]]), silent='uniform')
 
 Align two precomputed pitch-class feature sequences (rows x frames).
 
@@ -177,7 +177,7 @@ a = denote.align_chroma(take_chroma, seed_chroma, frame_rate=10)
 1 - a.cost  # mean cosine similarity along the alignment
 ```
 
-### denote.align.align_score(score, audio, , sr=None, subsequence=True, transpose=0, frame_rate=10.0, audio_sr=22050)
+### denote.align.align_score(score, audio, `*`, sr=None, subsequence=True, transpose=0, frame_rate=10.0, audio_sr=22050)
 
 Align a score to a recording of (part of) the same music.
 
@@ -206,14 +206,14 @@ a.audio_to_score(60.0)      # where the score is when the clip ends
 a.cost                      # compare scores of the same piece
 ```
 
-### denote.align.audio_chroma(audio, , sr=None, frame_rate=10.0, audio_sr=22050)
+### denote.align.audio_chroma(audio, `*`, sr=None, frame_rate=10.0, audio_sr=22050)
 
 L2-normalized 12 x frames constant-Q chroma of a recording.
 
 * **Return type:**
   `ndarray`
 
-### denote.align.score_chroma(score, , frame_rate=10.0)
+### denote.align.score_chroma(score, `*`, frame_rate=10.0)
 
 L2-normalized 12 x frames chroma of a score (drums excluded).
 

@@ -135,7 +135,7 @@ The `separate` request’s options (besides `mix`, `out_dir`, `sr`).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-#### separate(audio, , sr=None, \*\*kwargs)
+#### separate(audio, `*`, sr=None, \*\*kwargs)
 
 Separate a mix into stems in the backend’s own environment.
 
@@ -179,7 +179,7 @@ Build backend `name`’s environment (no-op if built from this spec); its Python
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### denote.isolated.compile_lock(name, , run=None)
+### denote.isolated.compile_lock(name, `*`, run=None)
 
 Re-resolve backend `name`’s lock from its top-level requirements; the lock’s path.
 
@@ -200,7 +200,7 @@ The folder of backend `name`’s environment (it may not exist).
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### denote.isolated.env_python(config, , build=False, \*\*ensure_kwargs)
+### denote.isolated.env_python(config, `*`, build=False, \*\*ensure_kwargs)
 
 The interpreter of the backend’s environment, building it only if `build`.
 
@@ -242,7 +242,7 @@ The requirement lines of a lock (`uv pip compile` output): `ps.isolated.lock_req
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
 
-### denote.isolated.make_worker(config, , init=None, build=False)
+### denote.isolated.make_worker(config, `*`, init=None, build=False)
 
 A `ps.isolated.Worker` running the backend’s worker file in its environment.
 

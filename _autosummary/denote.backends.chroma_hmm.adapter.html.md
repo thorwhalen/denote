@@ -13,7 +13,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Chords as `[{start, end, label}]` in Harte syntax, free, vocabulary-restricted or aligned.
 
-#### get_chords(audio, , sr=None, \*\*kwargs)
+#### get_chords(audio, `*`, sr=None, \*\*kwargs)
 
 Recognize the chords of `audio`.
 

@@ -20,7 +20,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Hybrid Demucs: drums, bass, other, vocals from a stereo mix.
 
-#### separate(audio, , sr=None, \*\*kwargs)
+#### separate(audio, `*`, sr=None, \*\*kwargs)
 
 Separate a mix into stems.
 

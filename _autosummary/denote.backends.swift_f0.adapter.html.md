@@ -18,7 +18,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 SwiftF0 adapter for monophonic pitch/F0 estimation.
 
-#### get_pitch(audio, , sr=None, \*\*kwargs)
+#### get_pitch(audio, `*`, sr=None, \*\*kwargs)
 
 Estimate pitch from audio with SwiftF0.
 

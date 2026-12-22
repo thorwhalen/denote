@@ -13,7 +13,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 librosa beat tracker adapter.
 
-#### get_beats(audio, , sr=None, \*\*kwargs)
+#### get_beats(audio, `*`, sr=None, \*\*kwargs)
 
 Track beats in audio using librosa.
 

@@ -2,63 +2,62 @@
 
 > Portal and facade for audio-to-symbol tools (MIDI, chords, pitch from audio)
 
-
 ## Pages in this subsection
 
 - [denote](denote.html.md): Denote — Portal and facade for audio-to-symbol tools.
 - [denote.align](denote.align.html.md): Align a symbolic score to a recording of the same music (audio-to-score sync).
 - [denote.backends](denote.backends.html.md): Backend packages for denote. Each subpackage provides a config.py and adapter.py.
-- [denote.backends.basic_pitch](denote.backends.basic_pitch.html.md): | &#96;adapter&#96;   | Adapter for Basic Pitch (Spotify) — audio to MIDI transcription.       |
+- [denote.backends.basic_pitch](denote.backends.basic_pitch.html.md): | adapter | Adapter for Basic Pitch (Spotify) — audio to MIDI transcription. |
 - [denote.backends.basic_pitch.adapter](denote.backends.basic_pitch.adapter.html.md): Adapter for Basic Pitch (Spotify) — audio to MIDI transcription.
 - [denote.backends.basic_pitch.compat](denote.backends.basic_pitch.compat.html.md): Make basic-pitch importable and runnable against today’s dependencies.
 - [denote.backends.basic_pitch.config](denote.backends.basic_pitch.config.html.md): Configuration for the Basic Pitch (Spotify) backend.
-- [denote.backends.beat_this](denote.backends.beat_this.html.md): | &#96;adapter&#96;   | Adapter for Beat This! — transformer beat and downbeat tracking.     |
+- [denote.backends.beat_this](denote.backends.beat_this.html.md): | adapter | Adapter for Beat This! — transformer beat and downbeat tracking. |
 - [denote.backends.beat_this.adapter](denote.backends.beat_this.adapter.html.md): Adapter for Beat This! — transformer beat and downbeat tracking.
 - [denote.backends.beat_this.config](denote.backends.beat_this.config.html.md): Configuration for the Beat This! beat and downbeat tracking backend.
 - [denote.backends.chroma_hmm](denote.backends.chroma_hmm.html.md): Model-free chord recognition: spectral-peak chroma, chord templates and an HMM.
-- [denote.backends.chroma_hmm.adapter](denote.backends.chroma_hmm.adapter.html.md): Adapter for the model-free chord recognizer in &#96;denote.chords&#96;.
+- [denote.backends.chroma_hmm.adapter](denote.backends.chroma_hmm.adapter.html.md): Adapter for the model-free chord recognizer in denote.chords.
 - [denote.backends.chroma_hmm.config](denote.backends.chroma_hmm.config.html.md): Configuration for the chroma_hmm chord backend (the single source of its defaults).
 - [denote.backends.demucs_mlx](denote.backends.demucs_mlx.html.md): HTDemucs source separation on MLX (demucs-mlx), run in its own environment.
-- [denote.backends.demucs_mlx.adapter](denote.backends.demucs_mlx.adapter.html.md): Adapter for demucs-mlx: HTDemucs on MLX, in its own environment (&#96;denote.isolated&#96;).
+- [denote.backends.demucs_mlx.adapter](denote.backends.demucs_mlx.adapter.html.md): Adapter for demucs-mlx: HTDemucs on MLX, in its own environment (denote.isolated).
 - [denote.backends.demucs_mlx.config](denote.backends.demucs_mlx.config.html.md): Configuration for the demucs-mlx (HTDemucs on MLX) separation backend.
-- [denote.backends.librosa_beats](denote.backends.librosa_beats.html.md): | &#96;adapter&#96;   | Adapter for librosa beat tracking.                   |
+- [denote.backends.librosa_beats](denote.backends.librosa_beats.html.md): | adapter | Adapter for librosa beat tracking. |
 - [denote.backends.librosa_beats.adapter](denote.backends.librosa_beats.adapter.html.md): Adapter for librosa beat tracking.
 - [denote.backends.librosa_beats.config](denote.backends.librosa_beats.config.html.md): Configuration for the librosa beat tracking backend.
 - [denote.backends.librosa_key](denote.backends.librosa_key.html.md): librosa key estimation backend: Krumhansl-Schmuckler over mean CQT chroma.
 - [denote.backends.librosa_key.adapter](denote.backends.librosa_key.adapter.html.md): Adapter for key estimation from librosa chroma and published key profiles.
 - [denote.backends.librosa_key.config](denote.backends.librosa_key.config.html.md): Configuration for the librosa key estimation backend (the single source of its defaults).
-- [denote.backends.librosa_pyin](denote.backends.librosa_pyin.html.md): | &#96;adapter&#96;   | Adapter for librosa pYIN — probabilistic pitch estimation.   |
+- [denote.backends.librosa_pyin](denote.backends.librosa_pyin.html.md): | adapter | Adapter for librosa pYIN — probabilistic pitch estimation. |
 - [denote.backends.librosa_pyin.adapter](denote.backends.librosa_pyin.adapter.html.md): Adapter for librosa pYIN — probabilistic pitch estimation.
 - [denote.backends.librosa_pyin.config](denote.backends.librosa_pyin.config.html.md): Configuration for the librosa pYIN backend.
-- [denote.backends.pesto](denote.backends.pesto.html.md): | &#96;adapter&#96;   | Adapter for PESTO — self-supervised pitch estimation (Sony CSL).   |
+- [denote.backends.pesto](denote.backends.pesto.html.md): | adapter | Adapter for PESTO — self-supervised pitch estimation (Sony CSL). |
 - [denote.backends.pesto.adapter](denote.backends.pesto.adapter.html.md): Adapter for PESTO — self-supervised pitch estimation (Sony CSL).
 - [denote.backends.pesto.config](denote.backends.pesto.config.html.md): Configuration for the PESTO pitch backend.
 - [denote.backends.roformer](denote.backends.roformer.html.md): RoFormer source separation (audio-separator), run in its own environment.
 - [denote.backends.roformer.adapter](denote.backends.roformer.adapter.html.md): Adapter for RoFormer checkpoints via audio-separator, in its own environment.
 - [denote.backends.roformer.config](denote.backends.roformer.config.html.md): Configuration for the RoFormer separation backend (audio-separator).
-- [denote.backends.swift_f0](denote.backends.swift_f0.html.md): | &#96;adapter&#96;   | Adapter for SwiftF0 — fast CNN pitch estimation on CPU (ONNX).   |
+- [denote.backends.swift_f0](denote.backends.swift_f0.html.md): | adapter | Adapter for SwiftF0 — fast CNN pitch estimation on CPU (ONNX). |
 - [denote.backends.swift_f0.adapter](denote.backends.swift_f0.adapter.html.md): Adapter for SwiftF0 — fast CNN pitch estimation on CPU (ONNX).
 - [denote.backends.swift_f0.config](denote.backends.swift_f0.config.html.md): Configuration for the SwiftF0 pitch backend.
 - [denote.backends.torchaudio_hdemucs](denote.backends.torchaudio_hdemucs.html.md): torchaudio Hybrid Demucs source separation backend.
-- [denote.backends.torchaudio_hdemucs.adapter](denote.backends.torchaudio_hdemucs.adapter.html.md): Adapter for torchaudio’s Hybrid Demucs bundles (&#96;HDEMUCS_HIGH_MUSDB_PLUS&#96; by default).
+- [denote.backends.torchaudio_hdemucs.adapter](denote.backends.torchaudio_hdemucs.adapter.html.md): Adapter for torchaudio’s Hybrid Demucs bundles (HDEMUCS_HIGH_MUSDB_PLUS by default).
 - [denote.backends.torchaudio_hdemucs.config](denote.backends.torchaudio_hdemucs.config.html.md): Configuration for the torchaudio Hybrid Demucs separation backend.
-- [denote.backends.torchcrepe](denote.backends.torchcrepe.html.md): | &#96;adapter&#96;   | Adapter for torchcrepe — GPU-accelerated pitch estimation.   |
+- [denote.backends.torchcrepe](denote.backends.torchcrepe.html.md): | adapter | Adapter for torchcrepe — GPU-accelerated pitch estimation. |
 - [denote.backends.torchcrepe.adapter](denote.backends.torchcrepe.adapter.html.md): Adapter for torchcrepe — GPU-accelerated pitch estimation.
 - [denote.backends.torchcrepe.config](denote.backends.torchcrepe.config.html.md): Configuration for the torchcrepe backend.
 - [denote.base](denote.base.html.md): Core types and result dataclasses for denote.
-- [denote.benchmark](denote.benchmark.html.md): Score chord recognition against a labelled set with &#96;mir_eval&#96;, the same way for any backend.
+- [denote.benchmark](denote.benchmark.html.md): Score chord recognition against a labelled set with mir_eval, the same way for any backend.
 - [denote.chords](denote.chords.html.md): Model-free chord recognition: spectral-peak chroma, chord templates, a hidden Markov model.
-- [denote.chroma_frontends](denote.chroma_frontends.html.md): Chroma front ends for chord recognition: strategies &#96;(y, sr, &#42;, hop_s, window_s) -&gt; (chroma, level_d...
+- [denote.chroma_frontends](denote.chroma_frontends.html.md): Chroma front ends for chord recognition: strategies (y, sr, &#42;, hop_s, window_s) -&gt; (chroma, level_db...
 - [denote.compare](denote.compare.html.md): Compare a version of a piece with a reference: harmony and sound, on the same moments (denote#3).
-- [denote.isolated](denote.isolated.html.md): Backends that run in their own Python environment, through &#96;ps.isolated&#96;.
+- [denote.isolated](denote.isolated.html.md): Backends that run in their own Python environment, through ps.isolated.
 - [denote.keys](denote.keys.html.md): Key estimation from pitch-class profiles (the Krumhansl-Schmuckler method).
 - [denote.registry](denote.registry.html.md): Backend discovery, registration, and lazy loading.
 - [denote.services](denote.services.html.md): Lazy mapping of backend names → ServiceHandle instances.
 - [denote.translation](denote.translation.html.md): Parameter translation between normalized and native backend interfaces.
-- [denote.util](denote.util.html.md): Audio loading (any layout to &#96;(channels, frames)&#96;), and chunked overlap-add for models
-- [denote.workers](denote.workers.html.md): Worker files: model code that runs in a backend’s own environment (&#96;denote.isolated&#96;).
-- [denote.workers.demucs_mlx_worker](denote.workers.demucs_mlx_worker.html.md): demucs-mlx worker: HTDemucs on Apple’s MLX, run in the &#96;demucs_mlx&#96; environment.
-- [denote.workers.roformer_worker](denote.workers.roformer_worker.html.md): RoFormer worker: audio-separator’s RoFormer checkpoints, run in the &#96;roformer&#96; environment.
+- [denote.util](denote.util.html.md): Audio loading (any layout to (channels, frames)), and chunked overlap-add for models
+- [denote.workers](denote.workers.html.md): Worker files: model code that runs in a backend’s own environment (denote.isolated).
+- [denote.workers.demucs_mlx_worker](denote.workers.demucs_mlx_worker.html.md): demucs-mlx worker: HTDemucs on Apple’s MLX, run in the demucs_mlx environment.
+- [denote.workers.roformer_worker](denote.workers.roformer_worker.html.md): RoFormer worker: audio-separator’s RoFormer checkpoints, run in the roformer environment.
 
 ## Optional
 

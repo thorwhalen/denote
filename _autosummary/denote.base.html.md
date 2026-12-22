@@ -43,7 +43,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Result of chord recognition.
 
-#### *classmethod* from_segments(segments, , raw=None, backend='')
+#### *classmethod* from_segments(segments, `*`, raw=None, backend='')
 
 Build a result from `[{start, end, label}]`.
 

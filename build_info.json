@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-23T22:43:42Z",
+  "built_at": "2026-12-22T04:38:22Z",
   "package": {
     "name": "denote",
     "version": "0.0.16",
@@ -9,28 +9,28 @@
   },
   "git": {
     "available": true,
-    "commit": "d585c204006a01b5d98cfb8dadff72cb72e2d34b",
-    "short_commit": "d585c20",
+    "commit": "74b0b9d456feef17f6d586ba1c23e6ede00fceba",
+    "short_commit": "74b0b9d",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/denote",
-    "commit_url": "https://github.com/thorwhalen/denote/commit/d585c204006a01b5d98cfb8dadff72cb72e2d34b",
+    "commit_url": "https://github.com/thorwhalen/denote/commit/74b0b9d456feef17f6d586ba1c23e6ede00fceba",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/denote",
-    "sha": "d585c204006a01b5d98cfb8dadff72cb72e2d34b",
+    "sha": "74b0b9d456feef17f6d586ba1c23e6ede00fceba",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "45282073074",
-    "run_url": "https://github.com/thorwhalen/denote/actions/runs/45282073074",
+    "run_id": "50973450146",
+    "run_url": "https://github.com/thorwhalen/denote/actions/runs/50973450146",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.25",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.16",
-    "relation": "same",
+    "latest": "0.0.17",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/denote && cd denote\ngit checkout d585c204006a01b5d98cfb8dadff72cb72e2d34b\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/denote && cd denote\ngit checkout 74b0b9d456feef17f6d586ba1c23e6ede00fceba\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.16) is behind the latest release on PyPI (0.0.17): `pip install denote` gives newer code than these docs describe."
+    ]
   }
 }

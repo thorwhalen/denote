@@ -78,7 +78,7 @@ Alias for field number 1
 
 Alias for field number 2
 
-### denote.keys.key_from_chroma(chroma, , profile='krumhansl', weights=None, backend='')
+### denote.keys.key_from_chroma(chroma, `*`, profile='krumhansl', weights=None, backend='')
 
 The best of the 24 keys for a chroma vector or chromagram.
 
@@ -108,7 +108,7 @@ The best of the 24 keys for a chroma vector or chromagram.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### denote.keys.key_scores(chroma, , profile='krumhansl')
+### denote.keys.key_scores(chroma, `*`, profile='krumhansl')
 
 `{key name: Pearson correlation}` for all 24 keys, best first.
 
@@ -137,7 +137,7 @@ tonic (`"a"`) is rejected, because some conventions read it as minor; say
 * **Return type:**
   [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### denote.keys.pitch_class_vector(chroma, , weights=None)
+### denote.keys.pitch_class_vector(chroma, `*`, weights=None)
 
 A `(12,)` vector: `chroma` itself, or its mean over frames if `(12, frames)`.
 

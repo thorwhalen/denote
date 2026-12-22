@@ -152,8 +152,9 @@
 Each config dict can have:</p>
 <ul>
 <li><p>’native_name’: str — the backend’s parameter name</p></li>
-<li><p>’coerce’: callable — transform the value</p></li>
-<li><p>’default’: Any — default value if not provided</p></li>
+<li><p>’coerce’: callable — normalized value -&gt; native value</p></li>
+<li><p>’default’: Any — default value if not provided, given in the
+normalized unit (so it goes through ‘coerce’ too)</p></li>
 <li><p>None — parameter is not supported by this backend</p></li>
 </ul>
 </p></li>

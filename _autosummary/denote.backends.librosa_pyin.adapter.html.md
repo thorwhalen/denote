@@ -13,7 +13,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 librosa pYIN adapter for monophonic pitch estimation.
 
-#### get_pitch(audio, , sr=None, \*\*kwargs)
+#### get_pitch(audio, `*`, sr=None, \*\*kwargs)
 
 Estimate pitch from audio using pYIN.
 

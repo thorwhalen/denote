@@ -47,7 +47,7 @@ interpreter’s OpenSSL defaults; an interpreter built without a CA bundle (some
 system and MacPorts Pythons) fails there. certifi’s bundle is used unless
 `SSL_CERT_FILE` already names one.
 
-### denote.workers.demucs_mlx_worker.separate(state, , mix, out_dir, sr, model='htdemucs', sources=None, shifts=1, overlap=0.25, segment=None, seed=None)
+### denote.workers.demucs_mlx_worker.separate(state, `*`, mix, out_dir, sr, model='htdemucs', sources=None, shifts=1, overlap=0.25, segment=None, seed=None)
 
 Separate the mix in `mix` (a `.npy` path); write `<stem>.npy` into `out_dir`.
 

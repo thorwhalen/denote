@@ -47,11 +47,11 @@ The rate audio-separator resamples to and writes at.
 
 audio-separator names outputs `<input>_(<Stem>)_<model>.<ext>`.
 
-### denote.workers.roformer_worker.load(, model_file_dir, log_level='WARNING')
+### denote.workers.roformer_worker.load(`*`, model_file_dir, log_level='WARNING')
 
 The worker’s state: audio-separator’s settings and its output folder.
 
-### denote.workers.roformer_worker.separate(state, , mix, out_dir, sr, model, sources=None)
+### denote.workers.roformer_worker.separate(state, `*`, mix, out_dir, sr, model, sources=None)
 
 Separate the mix in `mix` (a `.npy` path); write `<stem>.npy` into `out_dir`.
 

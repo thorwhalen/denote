@@ -51,7 +51,7 @@ denote.services.basic_pitch.adapter  # raw adapter instance
 
 The config fields [`backend_table()`](#denote.backend_table) reports, in column order.
 
-### denote.backend_table(task=None, , fields=('name', 'tasks', 'license', 'weights_license', 'commercial_use'))
+### denote.backend_table(task=None, `*`, fields=('name', 'tasks', 'license', 'weights_license', 'commercial_use'))
 
 One row per backend: its tasks, code licence, weights licence and commercial use.
 
@@ -72,7 +72,7 @@ Example:
 free = [r["name"] for r in denote.backend_table("pitch") if r["commercial_use"] == "yes"]
 ```
 
-### denote.get_beats(audio, , sr=None, backend=None, \*\*kwargs)
+### denote.get_beats(audio, `*`, sr=None, backend=None, \*\*kwargs)
 
 Track beats in audio.
 
@@ -84,7 +84,7 @@ Track beats in audio.
 * **Returns:**
   BeatResult with .beats, .downbeats, .tempo fields.
 
-### denote.get_chords(audio, , sr=None, backend=None, \*\*kwargs)
+### denote.get_chords(audio, `*`, sr=None, backend=None, \*\*kwargs)
 
 Recognize chords from audio.
 
@@ -96,7 +96,7 @@ Recognize chords from audio.
 * **Returns:**
   ChordResult with .intervals, .labels fields.
 
-### denote.get_key(audio, , sr=None, backend=None, \*\*kwargs)
+### denote.get_key(audio, `*`, sr=None, backend=None, \*\*kwargs)
 
 Estimate the key (tonic + mode) of a recording.
 
@@ -119,7 +119,7 @@ k = denote.get_key("song.wav")
 k.key, k.margin, k.ranked[:2]
 ```
 
-### denote.get_pitch(audio, , sr=None, backend=None, \*\*kwargs)
+### denote.get_pitch(audio, `*`, sr=None, backend=None, \*\*kwargs)
 
 Estimate pitch/F0 from audio.
 
@@ -133,7 +133,7 @@ Estimate pitch/F0 from audio.
 * **Returns:**
   PitchResult with .times, .frequencies, .confidence fields.
 
-### denote.separate(audio, , sr=None, backend=None, \*\*kwargs)
+### denote.separate(audio, `*`, sr=None, backend=None, \*\*kwargs)
 
 Separate a mix into stems (drums, bass, other, vocals, …).
 
@@ -162,7 +162,7 @@ Example:
 voice = denote.separate("song.mp3").vocals
 ```
 
-### denote.transcribe(audio, , sr=None, backend=None, \*\*kwargs)
+### denote.transcribe(audio, `*`, sr=None, backend=None, \*\*kwargs)
 
 Transcribe audio to MIDI.
 

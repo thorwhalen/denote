@@ -20,7 +20,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Key estimation: weighted mean chroma correlated with 24 rotated key profiles.
 
-#### get_key(audio, , sr=None, \*\*kwargs)
+#### get_key(audio, `*`, sr=None, \*\*kwargs)
 
 Estimate the key (tonic + mode) of a whole recording.
 
@@ -50,6 +50,6 @@ CENS chromagram: CQT chroma smoothed and quantized, robust to timbre.
 
 STFT chromagram: faster than CQT, coarser in the bass.
 
-### denote.backends.librosa_key.adapter.frame_rms(y, n_frames, , hop_length=512)
+### denote.backends.librosa_key.adapter.frame_rms(y, n_frames, `*`, hop_length=512)
 
 RMS per frame, resampled to `n_frames` (so any chroma callable can use it).

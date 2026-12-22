@@ -122,7 +122,7 @@ c = denote.compare_audio("render.wav", "original.wav")
 c["chroma"], c["timbre"]
 ```
 
-### denote.compare.timbre_metric(pair, , n_mfcc=20)
+### denote.compare.timbre_metric(pair, `*`, n_mfcc=20)
 
 Mean RMS difference of pooled-z-scored MFCCs `c1..` along the path; see the module.
 

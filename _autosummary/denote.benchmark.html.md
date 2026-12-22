@@ -46,7 +46,7 @@ One labelled recording: audio (path or array + `sr`) and its reference chords.
 
 mir_eval.chord comparison functions scored by default, loosest to strictest
 
-### denote.benchmark.evaluate_chords(items, , backend=None, recognizer=None, metrics=('root', 'majmin', 'sevenths'), \*\*backend_kwargs)
+### denote.benchmark.evaluate_chords(items, `*`, backend=None, recognizer=None, metrics=('root', 'majmin', 'sevenths'), \*\*backend_kwargs)
 
 Run a chord recogniser over a labelled set and score it.
 
@@ -62,7 +62,7 @@ Run a chord recogniser over a labelled set and score it.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### denote.benchmark.guitarset_items(root, , players=None, annotation='performed')
+### denote.benchmark.guitarset_items(root, `*`, players=None, annotation='performed')
 
 GuitarSet microphone comping takes as 
 
@@ -76,14 +76,14 @@ ChordItem\`\`s.
 CC BY 4.0). `players` restricts to those player numbers 0-5; `annotation` is `"performed"`
 (what was played) or `"instructed"` (the lead sheet).
 
-### denote.benchmark.load_jams_chords(path, , index=0, namespace='chord')
+### denote.benchmark.load_jams_chords(path, `*`, index=0, namespace='chord')
 
 `(intervals, labels)` of the `index`-th chord annotation of a JAMS file (needs `jams`).
 
 * **Return type:**
   [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[`ndarray`, [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]
 
-### denote.benchmark.score_chords(reference, estimate, , duration=None, metrics=('root', 'majmin', 'sevenths'))
+### denote.benchmark.score_chords(reference, estimate, `*`, duration=None, metrics=('root', 'majmin', 'sevenths'))
 
 Score one estimate against one reference. Both are `(intervals, labels)` or segment lists.
 

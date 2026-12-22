@@ -23,7 +23,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Beat This! adapter: beats and downbeats in seconds.
 
-#### get_beats(audio, , sr=None, \*\*kwargs)
+#### get_beats(audio, `*`, sr=None, \*\*kwargs)
 
 Track beats and downbeats with Beat This!.
 

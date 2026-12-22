@@ -56,7 +56,7 @@ flat between 0.4 and 0.6).
 
 Harte shorthand -> semitone intervals above the root. The SSOT for template tones.
 
-### denote.chords.align_sequence(chroma, sequence, level_db=None, , hop_s=0.046, kappa=20.0, gate_db=45.0, no_chord_cos=0.5, harmonics=0.6, stay=None, sections=None, jump_p=0.01, skip_p=0.02)
+### denote.chords.align_sequence(chroma, sequence, level_db=None, `*`, hop_s=0.046, kappa=20.0, gate_db=45.0, no_chord_cos=0.5, harmonics=0.6, stay=None, sections=None, jump_p=0.01, skip_p=0.02)
 
 Force the decode through `sequence` (repeats allowed): a left-to-right HMM.
 
@@ -82,7 +82,7 @@ Harte label of a pitch class and a quality shorthand.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### denote.chords.chord_templates(vocabulary, , harmonics=0.6, n_harmonics=6)
+### denote.chords.chord_templates(vocabulary, `*`, harmonics=0.6, n_harmonics=6)
 
 `(K, 12)` unit-norm templates and the Harte labels, one per vocabulary entry.
 
@@ -92,7 +92,7 @@ which is how a played chord actually fills the chroma; 0 gives binary templates.
 * **Return type:**
   [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[`ndarray`, [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### denote.chords.decode_chords(chroma, level_db=None, , vocabulary=None, hop_s=0.046, dwell_s=2.0, kappa=20.0, gate_db=45.0, no_chord_cos=0.5, harmonics=0.6, causal=False)
+### denote.chords.decode_chords(chroma, level_db=None, `*`, vocabulary=None, hop_s=0.046, dwell_s=2.0, kappa=20.0, gate_db=45.0, no_chord_cos=0.5, harmonics=0.6, causal=False)
 
 `(path, states)`: the state index per frame and the Harte labels (`N` last).
 
@@ -110,7 +110,7 @@ Every root x quality as Harte labels, qualities outermost (`C:maj ... B:maj, C:m
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### denote.chords.emissions(chroma, templates, level_db=None, , kappa=20.0, gate_db=45.0, no_chord_cos=0.5)
+### denote.chords.emissions(chroma, templates, level_db=None, `*`, kappa=20.0, gate_db=45.0, no_chord_cos=0.5)
 
 `(frames, K + 1)` normalised likelihoods `exp(kappa * cosine)`; the last column is the
 no-chord state: a fixed cosine `no_chord_cos` (a frame is a chord only when some template
@@ -128,7 +128,7 @@ symbols (`F#m`, `Bb`; sevenths and the like need `chordsym`). Raises `ValueError
 * **Return type:**
   [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]]
 
-### denote.chords.path_to_segments(path, labels, , hop_s, duration=None, split_on=None)
+### denote.chords.path_to_segments(path, labels, `*`, hop_s, duration=None, split_on=None)
 
 Run-length the per-frame path into `[{start, end, label}]` (frame `t` spans
 `t * hop_s` +- half a hop). `split_on` (e.g. sequence positions) also cuts where it changes.
@@ -136,7 +136,7 @@ Run-length the per-frame path into `[{start, end, label}]` (frame `t` spans
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### denote.chords.peaks_chroma(y, sr, , window_s=0.186, hop_s=0.046, min_hz=55.0, max_hz=2100.0, floor_db=50.0, log_compression=100.0)
+### denote.chords.peaks_chroma(y, sr, `*`, window_s=0.186, hop_s=0.046, min_hz=55.0, max_hz=2100.0, floor_db=50.0, log_compression=100.0)
 
 `(chroma (frames, 12), level_db (frames,))` from spectral peaks only (HPCP-like).
 

@@ -42,7 +42,7 @@ one-frame stereo clip stays stereo; otherwise the longer axis is time.
 * **Return type:**
   `ndarray`
 
-### denote.util.chunk_bounds(n, , segment, overlap)
+### denote.util.chunk_bounds(n, `*`, segment, overlap)
 
 `(start, end)` of the chunks that cover `n` frames, `segment` long and
 overlapping by at least `overlap`.
@@ -63,7 +63,7 @@ the last one ends at `n`, so it may overlap its neighbour by more than
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]]
 
-### denote.util.chunked_apply(fn, x, , segment, overlap)
+### denote.util.chunked_apply(fn, x, `*`, segment, overlap)
 
 Apply `fn` to overlapping chunks of `x` along its last axis and overlap-add
 the results, so `fn` only ever sees `segment` frames at a time.
@@ -93,7 +93,7 @@ held in memory; the division is done in place.
 True
 ```
 
-### denote.util.cqt_chroma(y, sr, , hop_length=512)
+### denote.util.cqt_chroma(y, sr, `*`, hop_length=512)
 
 Constant-Q chroma `(12, frames)` of a mono signal, as librosa returns it.
 
@@ -101,7 +101,7 @@ The one CQT chroma call denote makes, shared by `align` and `get_key`.
 Load the audio at `DFLT_AUDIO_SR` first (`load_audio(..., target_sr=...)`):
 below about 8.2 kHz librosa refuses the transform.
 
-### denote.util.ensure_file_path(audio, , sr=None)
+### denote.util.ensure_file_path(audio, `*`, sr=None)
 
 Ensure audio is available as a file path.
 
@@ -111,7 +111,7 @@ If it’s an array, write to a temporary WAV file and return the path.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### denote.util.load_audio(audio, , sr=None, mono=True, target_sr=None)
+### denote.util.load_audio(audio, `*`, sr=None, mono=True, target_sr=None)
 
 Load audio from a file path or validate an existing array.
 
@@ -129,7 +129,7 @@ Load audio from a file path or validate an existing array.
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If audio is an array and sr is not provided.
   * [**FileNotFoundError**](https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError) – If audio is a path that doesn’t exist.
 
-### denote.util.peak_normalize(y, , peak=1.0)
+### denote.util.peak_normalize(y, `*`, peak=1.0)
 
 `y` scaled so its largest absolute sample is `peak` (a new float32 array).
 
