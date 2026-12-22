@@ -15,8 +15,9 @@ def make_kwargs_translator(
         param_map: Mapping of normalized_name -> native config dict.
             Each config dict can have:
             - 'native_name': str — the backend's parameter name
-            - 'coerce': callable — transform the value
-            - 'default': Any — default value if not provided
+            - 'coerce': callable — normalized value -> native value
+            - 'default': Any — default value if not provided, given in the
+              normalized unit (so it goes through 'coerce' too)
             - None — parameter is not supported by this backend
         on_unsupported: What to do with params not in param_map.
             'warn' (default), 'raise', or 'ignore'.
@@ -66,7 +67,11 @@ def make_kwargs_translator(
                 continue
             native_name = config.get("native_name", name)
             if native_name not in native_kwargs and "default" in config:
-                native_kwargs[native_name] = config["default"]
+                value = config["default"]
+                coerce = config.get("coerce")
+                if coerce is not None and value is not None:
+                    value = coerce(value)
+                native_kwargs[native_name] = value
 
         return native_kwargs
 
