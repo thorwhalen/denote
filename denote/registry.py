@@ -165,7 +165,9 @@ def _is_installed(name: str) -> bool:
         spec = importlib.util.find_spec(import_name)
     except ValueError:  # already imported, without a spec
         return True
-    except Exception:  # a dotted name imports its parent, which may be missing or broken
+    except (
+        Exception
+    ):  # a dotted name imports its parent, which may be missing or broken
         return False
     # a plain folder of that name on the path has a spec too, with no origin
     return spec is not None and spec.origin is not None
