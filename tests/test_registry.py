@@ -142,15 +142,18 @@ def test_naming_a_backend_that_is_not_there_does_not_make_it_the_default(install
 
 def test_a_folder_named_like_the_package_is_not_the_package(tmp_path, monkeypatch):
     (tmp_path / 'denote_no_such_tool').mkdir()
+    (tmp_path / 'denote_broken').mkdir()
+    (tmp_path / 'denote_broken' / '__init__.py').write_text('raise OSError("DLL load failed")')
     monkeypatch.syspath_prepend(tmp_path)
     config = {'name': 'a', 'tasks': ['my_task'], 'module_path': 'somewhere'}
     register_backend('a', {**config, 'import_name': 'denote_no_such_tool'})
     register_backend('b', {**config, 'import_name': 'no_such_parent.tool'})
-    register_backend('c', {**config, 'import_name': 'json.decoder'})
-    assert get_default_backend('my_task') == 'c'
+    register_backend('c', {**config, 'import_name': 'denote_broken.tool'})
+    register_backend('d', {**config, 'import_name': 'json.decoder'})
+    assert get_default_backend('my_task') == 'd'
 
 
-def test_a_registered_adapter_needs_no_package(installed):
+def test_a_registered_adapter_needs_no_package():
     config = {'name': 'mine', 'tasks': ['my_task'], 'import_name': 'not_there'}
     register_backend('zz_no_package', {**config, 'default_for': ['my_task']})
     register_backend('mine', config, adapter=object())

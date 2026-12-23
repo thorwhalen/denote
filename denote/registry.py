@@ -144,11 +144,11 @@ def list_backends(task: Optional[str] = None) -> List[str]:
 
 
 def _is_installed(name: str) -> bool:
-    """Whether backend ``name`` can run as things are, found without importing it.
+    """Whether backend ``name`` can run as things are, found without importing its tool.
 
     Looks for the config's ``import_name``; a config without one is taken at its word. A
     loaded adapter proves nothing, as adapters import their tool only when they run. A
-    backend registered without a module (``module_path``) runs on the adapter it came with.
+    backend registered without a ``module_path`` runs on the adapter it came with.
     A backend with its own environment (``isolated_env``) is never a stand-in for another:
     that environment may have to be built, so it runs when it is asked for by name.
     """
@@ -163,10 +163,10 @@ def _is_installed(name: str) -> bool:
         return True
     try:
         spec = importlib.util.find_spec(import_name)
-    except ModuleNotFoundError:  # the parent of a dotted name
-        return False
     except ValueError:  # already imported, without a spec
         return True
+    except Exception:  # a dotted name imports its parent, which may be missing or broken
+        return False
     # a plain folder of that name on the path has a spec too, with no origin
     return spec is not None and spec.origin is not None
 
