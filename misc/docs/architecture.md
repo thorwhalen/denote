@@ -169,7 +169,7 @@ def list_backends(task: Optional[str] = None) -> List[str]:
 
 
 def get_default_backend(task: str) -> str:
-    """Return the default backend for a given task."""
+    """The declared default for a task if it is installed, else the first installed backend for it."""
 ```
 
 ## Backend Config Schema
