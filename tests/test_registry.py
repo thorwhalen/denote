@@ -88,3 +88,53 @@ def test_no_backends_for_task_raises():
     # A task no backend declares ('separate' served this example until it got a backend)
     with pytest.raises(ValueError, match='No backends registered'):
         get_default_backend('no_backend_declares_this_task')
+
+
+@pytest.fixture
+def installed(monkeypatch):
+    """Say which of the backends' packages are there: ``installed("librosa", "pesto")``."""
+    import importlib.util
+
+    def only(*names):
+        monkeypatch.setattr(
+            importlib.util, 'find_spec', lambda name, *_: name if name in names else None
+        )
+
+    return only
+
+
+def test_the_default_is_a_backend_that_is_installed(installed):
+    _discover_backends()
+    installed('numpy', 'librosa')  # a plain `pip install denote`
+    assert get_default_backend('pitch') == 'librosa_pyin'
+    installed('numpy', 'librosa', 'pesto', 'torchcrepe')
+    assert get_default_backend('pitch') == 'torchcrepe'  # the declared default first
+
+
+def test_with_nothing_installed_the_declared_default_stands(installed):
+    _discover_backends()
+    installed()
+    assert get_default_backend('pitch') == 'torchcrepe'
+    assert get_default_backend('transcribe') == 'basic_pitch'
+    # demucs_mlx and roformer run in environments of their own: only when named
+    assert get_default_backend('separate') == 'torchaudio_hdemucs'
+
+
+def test_a_registered_adapter_needs_no_package(installed):
+    installed()
+    config = {'name': 'mine', 'tasks': ['my_task'], 'import_name': 'not_there'}
+    register_backend('zz_no_package', {**config, 'default_for': ['my_task']})
+    register_backend('mine', config, adapter=object())
+    assert get_default_backend('my_task') == 'mine'
+
+
+def test_get_pitch_runs_on_a_plain_install(installed):
+    import numpy as np
+
+    import denote
+
+    installed('numpy', 'librosa')
+    sr = 22050
+    tone = 0.5 * np.sin(2 * np.pi * 220 * np.arange(sr) / sr).astype('float32')
+    f0 = denote.get_pitch(tone, sr=sr).frequencies
+    assert abs(np.nanmedian(f0) - 220) < 5

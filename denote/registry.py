@@ -1,6 +1,7 @@
 """Backend discovery, registration, and lazy loading."""
 
 import importlib
+import importlib.util
 import pkgutil
 import warnings
 from typing import Dict, List, Optional, Any
@@ -142,25 +143,48 @@ def list_backends(task: Optional[str] = None) -> List[str]:
     )
 
 
-def get_default_backend(task: str) -> str:
-    """Return the default backend name for a given task.
+def _is_installed(name: str) -> bool:
+    """Whether backend ``name`` can run as things are, found without importing it.
 
-    Looks for backends with 'default_for' containing the task.
-    Falls back to the first registered backend for that task.
+    Looks for the config's ``import_name``; a config without one is taken at its word.
+    A backend with its own environment (``isolated_env``) is never a stand-in for another:
+    that environment may have to be built, so it runs when it is asked for by name.
+    """
+    entry = _registry[name]
+    config = entry["config"]
+    if entry["adapter"] is not None:
+        return True
+    if "isolated_env" in config:
+        return False
+    import_name = config.get("import_name")
+    if not import_name:
+        return True
+    try:
+        return importlib.util.find_spec(import_name.partition(".")[0]) is not None
+    except ValueError:  # already imported, without a spec
+        return True
+
+
+def get_default_backend(task: str) -> str:
+    """Return the name of the backend that runs ``task`` when none is named.
+
+    That is the backend whose ``default_for`` holds the task if it is installed, else the
+    first installed backend for the task, by name. When none is installed it is still the
+    declared default, so that running it says what to install.
     """
     _discover_backends()
-    # First pass: look for explicit default_for
-    for name, entry in _registry.items():
-        if task in entry["config"].get("default_for", []):
-            return name
-    # Second pass: first available backend for the task
-    candidates = list_backends(task)
+    declared = [
+        name
+        for name, entry in _registry.items()
+        if task in entry["config"].get("default_for", [])
+    ]
+    candidates = [*declared, *list_backends(task)]
     if not candidates:
         raise ValueError(
             f"No backends registered for task '{task}'. "
             f"Install a backend: pip install denote[basic_pitch]"
         )
-    return candidates[0]
+    return next(filter(_is_installed, candidates), candidates[0])
 
 
 def get_config(name: str) -> dict:
