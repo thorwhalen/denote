@@ -3,6 +3,7 @@
 import pytest
 
 from denote.registry import (
+    get_backend,
     clear_registry,
     register_backend,
     list_backends,
@@ -92,13 +93,24 @@ def test_no_backends_for_task_raises():
 
 @pytest.fixture
 def installed(monkeypatch):
-    """Say which of the backends' packages are there: ``installed("librosa", "pesto")``."""
+    """Say which of the backends' packages are there: ``installed("librosa", "pesto")``.
+
+    Every other name goes to the real ``find_spec``, which librosa's lazy imports call.
+    """
     import importlib.util
+    from types import SimpleNamespace
+
+    _discover_backends()
+    probed = {get_config(name).get('import_name') for name in list_backends()}
+    real = importlib.util.find_spec
 
     def only(*names):
-        monkeypatch.setattr(
-            importlib.util, 'find_spec', lambda name, *_: name if name in names else None
-        )
+        def find_spec(name, *args):
+            if name not in probed:
+                return real(name, *args)
+            return SimpleNamespace(origin='there') if name in names else None
+
+        monkeypatch.setattr(importlib.util, 'find_spec', find_spec)
 
     return only
 
@@ -120,8 +132,25 @@ def test_with_nothing_installed_the_declared_default_stands(installed):
     assert get_default_backend('separate') == 'torchaudio_hdemucs'
 
 
+def test_naming_a_backend_that_is_not_there_does_not_make_it_the_default(installed):
+    installed('numpy', 'librosa')
+    for name in ('torchcrepe', 'roformer'):
+        get_backend(name)  # loads the adapter, which imports its tool only when it runs
+    assert get_default_backend('pitch') == 'librosa_pyin'
+    assert get_default_backend('separate') == 'torchaudio_hdemucs'
+
+
+def test_a_folder_named_like_the_package_is_not_the_package(tmp_path, monkeypatch):
+    (tmp_path / 'denote_no_such_tool').mkdir()
+    monkeypatch.syspath_prepend(tmp_path)
+    config = {'name': 'a', 'tasks': ['my_task'], 'module_path': 'somewhere'}
+    register_backend('a', {**config, 'import_name': 'denote_no_such_tool'})
+    register_backend('b', {**config, 'import_name': 'no_such_parent.tool'})
+    register_backend('c', {**config, 'import_name': 'json.decoder'})
+    assert get_default_backend('my_task') == 'c'
+
+
 def test_a_registered_adapter_needs_no_package(installed):
-    installed()
     config = {'name': 'mine', 'tasks': ['my_task'], 'import_name': 'not_there'}
     register_backend('zz_no_package', {**config, 'default_for': ['my_task']})
     register_backend('mine', config, adapter=object())
