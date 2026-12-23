@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-22T19:38:21Z",
+  "built_at": "2026-12-23T11:15:13Z",
   "package": {
     "name": "denote",
-    "version": "0.0.17",
+    "version": "0.0.18",
     "display_name": "denote",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "b9f9011b549a35a04901fc60b6b1ac0e538a544a",
-    "short_commit": "b9f9011",
+    "commit": "de9edcbe12f9a02b3d5656a28bd204677b41e4f4",
+    "short_commit": "de9edcb",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/denote",
-    "commit_url": "https://github.com/thorwhalen/denote/commit/b9f9011b549a35a04901fc60b6b1ac0e538a544a",
+    "commit_url": "https://github.com/thorwhalen/denote/commit/de9edcbe12f9a02b3d5656a28bd204677b41e4f4",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/denote",
-    "sha": "b9f9011b549a35a04901fc60b6b1ac0e538a544a",
+    "sha": "de9edcbe12f9a02b3d5656a28bd204677b41e4f4",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51150798871",
-    "run_url": "https://github.com/thorwhalen/denote/actions/runs/51150798871",
+    "run_id": "51318037289",
+    "run_url": "https://github.com/thorwhalen/denote/actions/runs/51318037289",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.17",
+    "latest": "0.0.18",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/denote && cd denote\ngit checkout b9f9011b549a35a04901fc60b6b1ac0e538a544a\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/denote && cd denote\ngit checkout de9edcbe12f9a02b3d5656a28bd204677b41e4f4\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

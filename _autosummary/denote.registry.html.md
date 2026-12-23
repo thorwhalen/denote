@@ -4,13 +4,13 @@ Backend discovery, registration, and lazy loading.
 
 ### Functions
 
-| [`clear_registry`](#denote.registry.clear_registry)()                          | Clear all registered backends.                         |
-|--------------------------------------------------------------------------------------------|--------------------------------------------------------|
-| [`get_backend`](#denote.registry.get_backend)(name)                         | Get a backend's config and lazily-loaded adapter.      |
-| [`get_config`](#denote.registry.get_config)(name)                          | Get a backend's config without loading its adapter.    |
-| [`get_default_backend`](#denote.registry.get_default_backend)(task)                 | Return the default backend name for a given task.      |
-| [`list_backends`](#denote.registry.list_backends)([task])                     | List registered backends, optionally filtered by task. |
-| [`register_backend`](#denote.registry.register_backend)(name, config[, adapter]) | Register a backend (for third-party plugins).          |
+| [`clear_registry`](#denote.registry.clear_registry)()                          | Clear all registered backends.                                      |
+|--------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| [`get_backend`](#denote.registry.get_backend)(name)                         | Get a backend's config and lazily-loaded adapter.                   |
+| [`get_config`](#denote.registry.get_config)(name)                          | Get a backend's config without loading its adapter.                 |
+| [`get_default_backend`](#denote.registry.get_default_backend)(task)                 | Return the name of the backend that runs `task` when none is named. |
+| [`list_backends`](#denote.registry.list_backends)([task])                     | List registered backends, optionally filtered by task.              |
+| [`register_backend`](#denote.registry.register_backend)(name, config[, adapter]) | Register a backend (for third-party plugins).                       |
 
 ### denote.registry.clear_registry()
 
@@ -34,10 +34,11 @@ Get a backend’s config without loading its adapter.
 
 ### denote.registry.get_default_backend(task)
 
-Return the default backend name for a given task.
+Return the name of the backend that runs `task` when none is named.
 
-Looks for backends with ‘default_for’ containing the task.
-Falls back to the first registered backend for that task.
+That is the backend whose `default_for` holds the task if it is installed, else the
+first installed backend for the task, by name. When none is installed it is still the
+declared default, so that running it says what to install.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)

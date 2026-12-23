@@ -1,4 +1,4 @@
-> built 2026-12-22 19:38 UTC from b9f9011 (main) · denote 0.0.17. Details: build_info.json
+> built 2026-12-23 11:15 UTC from de9edcb (main) · denote 0.0.18. Details: build_info.json
 
 # index.html.md
 
@@ -2576,13 +2576,13 @@ Backend discovery, registration, and lazy loading.
 
 ### Functions
 
-| [`clear_registry`](_autosummary/denote.registry.html.md#denote.registry.clear_registry)()                          | Clear all registered backends.                         |
-|--------------------------------------------------------------------------------------------|--------------------------------------------------------|
-| [`get_backend`](_autosummary/denote.registry.html.md#denote.registry.get_backend)(name)                         | Get a backend's config and lazily-loaded adapter.      |
-| [`get_config`](_autosummary/denote.registry.html.md#denote.registry.get_config)(name)                          | Get a backend's config without loading its adapter.    |
-| [`get_default_backend`](_autosummary/denote.registry.html.md#denote.registry.get_default_backend)(task)                 | Return the default backend name for a given task.      |
-| [`list_backends`](_autosummary/denote.registry.html.md#denote.registry.list_backends)([task])                     | List registered backends, optionally filtered by task. |
-| [`register_backend`](_autosummary/denote.registry.html.md#denote.registry.register_backend)(name, config[, adapter]) | Register a backend (for third-party plugins).          |
+| [`clear_registry`](_autosummary/denote.registry.html.md#denote.registry.clear_registry)()                          | Clear all registered backends.                                      |
+|--------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| [`get_backend`](_autosummary/denote.registry.html.md#denote.registry.get_backend)(name)                         | Get a backend's config and lazily-loaded adapter.                   |
+| [`get_config`](_autosummary/denote.registry.html.md#denote.registry.get_config)(name)                          | Get a backend's config without loading its adapter.                 |
+| [`get_default_backend`](_autosummary/denote.registry.html.md#denote.registry.get_default_backend)(task)                 | Return the name of the backend that runs `task` when none is named. |
+| [`list_backends`](_autosummary/denote.registry.html.md#denote.registry.list_backends)([task])                     | List registered backends, optionally filtered by task.              |
+| [`register_backend`](_autosummary/denote.registry.html.md#denote.registry.register_backend)(name, config[, adapter]) | Register a backend (for third-party plugins).                       |
 
 ### denote.registry.clear_registry()
 
@@ -2606,10 +2606,11 @@ Get a backend’s config without loading its adapter.
 
 ### denote.registry.get_default_backend(task)
 
-Return the default backend name for a given task.
+Return the name of the backend that runs `task` when none is named.
 
-Looks for backends with ‘default_for’ containing the task.
-Falls back to the first registered backend for that task.
+That is the backend whose `default_for` holds the task if it is installed, else the
+first installed backend for the task, by name. When none is installed it is still the
+declared default, so that running it says what to install.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -3080,7 +3081,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 19:38 UTC** from commit b9f9011 on branch main, for **denote 0.0.17** (from pyproject.toml).
+This documentation was built on **2026-12-23 11:15 UTC** from commit de9edcb on branch main, for **denote 0.0.18** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -3089,7 +3090,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | b9f9011b549a35a04901fc60b6b1ac0e538a544a |
+| Commit              | de9edcbe12f9a02b3d5656a28bd204677b41e4f4 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -3100,9 +3101,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/denote                                                             |
-| Run          | 51150798871                                                                   |
+| Run          | 51318037289                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | b9f9011b549a35a04901fc60b6b1ac0e538a544a (in the history of the built commit) |
+| Event commit | de9edcbe12f9a02b3d5656a28bd204677b41e4f4 (in the history of the built commit) |
 
 ## Tools
 
@@ -3127,13 +3128,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.17, the same as the documented version.
+Latest release: 0.0.18, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/denote && cd denote
-git checkout b9f9011b549a35a04901fc60b6b1ac0e538a544a
+git checkout de9edcbe12f9a02b3d5656a28bd204677b41e4f4
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
