@@ -1,4 +1,4 @@
-> built 2026-12-23 11:15 UTC from de9edcb (main) · denote 0.0.18. Details: build_info.json
+> built 2026-12-27 05:29 UTC from cfa6bd3 (main) · denote 0.0.19. Details: build_info.json
 
 # index.html.md
 
@@ -3081,16 +3081,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 11:15 UTC** from commit de9edcb on branch main, for **denote 0.0.18** (from pyproject.toml).
+This documentation was built on **2026-12-27 05:29 UTC** from commit cfa6bd3 on branch main, for **denote 0.0.19** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.19) is behind the latest release on PyPI (0.0.20): `pip install denote` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | de9edcbe12f9a02b3d5656a28bd204677b41e4f4 |
+| Commit              | cfa6bd3bf3fdd6b51ed1162be9d1d40496eeb1fb |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -3101,15 +3103,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/denote                                                             |
-| Run          | 51318037289                                                                   |
+| Run          | 52062729255                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | de9edcbe12f9a02b3d5656a28bd204677b41e4f4 (in the history of the built commit) |
+| Event commit | cfa6bd3bf3fdd6b51ed1162be9d1d40496eeb1fb (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -3128,14 +3130,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.18, the same as the documented version.
+Latest release: 0.0.20, newer than the documented version (0.0.19).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/denote && cd denote
-git checkout de9edcbe12f9a02b3d5656a28bd204677b41e4f4
-pip install "epythet==0.2.26"
+git checkout cfa6bd3bf3fdd6b51ed1162be9d1d40496eeb1fb
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

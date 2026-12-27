@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T11:15:13Z",
+  "built_at": "2026-12-27T05:29:20Z",
   "package": {
     "name": "denote",
-    "version": "0.0.18",
+    "version": "0.0.19",
     "display_name": "denote",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "de9edcbe12f9a02b3d5656a28bd204677b41e4f4",
-    "short_commit": "de9edcb",
+    "commit": "cfa6bd3bf3fdd6b51ed1162be9d1d40496eeb1fb",
+    "short_commit": "cfa6bd3",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/denote",
-    "commit_url": "https://github.com/thorwhalen/denote/commit/de9edcbe12f9a02b3d5656a28bd204677b41e4f4",
+    "commit_url": "https://github.com/thorwhalen/denote/commit/cfa6bd3bf3fdd6b51ed1162be9d1d40496eeb1fb",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/denote",
-    "sha": "de9edcbe12f9a02b3d5656a28bd204677b41e4f4",
+    "sha": "cfa6bd3bf3fdd6b51ed1162be9d1d40496eeb1fb",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51318037289",
-    "run_url": "https://github.com/thorwhalen/denote/actions/runs/51318037289",
+    "run_id": "52062729255",
+    "run_url": "https://github.com/thorwhalen/denote/actions/runs/52062729255",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.18",
-    "relation": "same",
+    "latest": "0.0.20",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/denote && cd denote\ngit checkout de9edcbe12f9a02b3d5656a28bd204677b41e4f4\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/denote && cd denote\ngit checkout cfa6bd3bf3fdd6b51ed1162be9d1d40496eeb1fb\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.19) is behind the latest release on PyPI (0.0.20): `pip install denote` gives newer code than these docs describe."
+    ]
   }
 }

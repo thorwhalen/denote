@@ -354,55 +354,57 @@
 </span><span id="line-165">        <span class="n">spec</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="n">import_name</span><span class="p">)</span>
 </span><span id="line-166">    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>  <span class="c1"># already imported, without a spec</span>
 </span><span id="line-167">        <span class="k">return</span> <span class="kc">True</span>
-</span><span id="line-168">    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># a dotted name imports its parent, which may be missing or broken</span>
-</span><span id="line-169">        <span class="k">return</span> <span class="kc">False</span>
-</span><span id="line-170">    <span class="c1"># a plain folder of that name on the path has a spec too, with no origin</span>
-</span><span id="line-171">    <span class="k">return</span> <span class="n">spec</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">spec</span><span class="o">.</span><span class="n">origin</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-</span><span id="line-172">
-</span><span id="line-173">
+</span><span id="line-168">    <span class="k">except</span> <span class="p">(</span>
+</span><span id="line-169">        <span class="ne">Exception</span>
+</span><span id="line-170">    <span class="p">):</span>  <span class="c1"># a dotted name imports its parent, which may be missing or broken</span>
+</span><span id="line-171">        <span class="k">return</span> <span class="kc">False</span>
+</span><span id="line-172">    <span class="c1"># a plain folder of that name on the path has a spec too, with no origin</span>
+</span><span id="line-173">    <span class="k">return</span> <span class="n">spec</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">spec</span><span class="o">.</span><span class="n">origin</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span id="line-174">
+</span><span id="line-175">
 <div class="viewcode-block" id="get_default_backend">
 <a class="viewcode-back" href="../../_autosummary/denote.registry.html#denote.registry.get_default_backend">[docs]</a>
-</span><span id="line-174"><span class="k">def</span><span class="w"> </span><span class="nf">get_default_backend</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-175"><span class="w">    </span><span class="sd">"""Return the name of the backend that runs ``task`` when none is named.</span>
-</span><span id="line-176">
-</span><span id="line-177"><span class="sd">    That is the backend whose ``default_for`` holds the task if it is installed, else the</span>
-</span><span id="line-178"><span class="sd">    first installed backend for the task, by name. When none is installed it is still the</span>
-</span><span id="line-179"><span class="sd">    declared default, so that running it says what to install.</span>
-</span><span id="line-180"><span class="sd">    """</span>
-</span><span id="line-181">    <span class="n">_discover_backends</span><span class="p">()</span>
-</span><span id="line-182">    <span class="n">declared</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="line-183">        <span class="n">name</span>
-</span><span id="line-184">        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_registry</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-</span><span id="line-185">        <span class="k">if</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"config"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"default_for"</span><span class="p">,</span> <span class="p">[])</span>
-</span><span id="line-186">    <span class="p">]</span>
-</span><span id="line-187">    <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">declared</span><span class="p">,</span> <span class="o">*</span><span class="n">list_backends</span><span class="p">(</span><span class="n">task</span><span class="p">)]</span>
-</span><span id="line-188">    <span class="k">if</span> <span class="ow">not</span> <span class="n">candidates</span><span class="p">:</span>
-</span><span id="line-189">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-190">            <span class="sa">f</span><span class="s2">"No backends registered for task '</span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2">'. "</span>
-</span><span id="line-191">            <span class="sa">f</span><span class="s2">"Install a backend: pip install denote[basic_pitch]"</span>
-</span><span id="line-192">        <span class="p">)</span>
-</span><span id="line-193">    <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="n">_is_installed</span><span class="p">,</span> <span class="n">candidates</span><span class="p">),</span> <span class="n">candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span></div>
+</span><span id="line-176"><span class="k">def</span><span class="w"> </span><span class="nf">get_default_backend</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-177"><span class="w">    </span><span class="sd">"""Return the name of the backend that runs ``task`` when none is named.</span>
+</span><span id="line-178">
+</span><span id="line-179"><span class="sd">    That is the backend whose ``default_for`` holds the task if it is installed, else the</span>
+</span><span id="line-180"><span class="sd">    first installed backend for the task, by name. When none is installed it is still the</span>
+</span><span id="line-181"><span class="sd">    declared default, so that running it says what to install.</span>
+</span><span id="line-182"><span class="sd">    """</span>
+</span><span id="line-183">    <span class="n">_discover_backends</span><span class="p">()</span>
+</span><span id="line-184">    <span class="n">declared</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-185">        <span class="n">name</span>
+</span><span id="line-186">        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_registry</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+</span><span id="line-187">        <span class="k">if</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"config"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"default_for"</span><span class="p">,</span> <span class="p">[])</span>
+</span><span id="line-188">    <span class="p">]</span>
+</span><span id="line-189">    <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">declared</span><span class="p">,</span> <span class="o">*</span><span class="n">list_backends</span><span class="p">(</span><span class="n">task</span><span class="p">)]</span>
+</span><span id="line-190">    <span class="k">if</span> <span class="ow">not</span> <span class="n">candidates</span><span class="p">:</span>
+</span><span id="line-191">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-192">            <span class="sa">f</span><span class="s2">"No backends registered for task '</span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2">'. "</span>
+</span><span id="line-193">            <span class="sa">f</span><span class="s2">"Install a backend: pip install denote[basic_pitch]"</span>
+</span><span id="line-194">        <span class="p">)</span>
+</span><span id="line-195">    <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="n">_is_installed</span><span class="p">,</span> <span class="n">candidates</span><span class="p">),</span> <span class="n">candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span></div>
 
-</span><span id="line-194">
-</span><span id="line-195">
+</span><span id="line-196">
+</span><span id="line-197">
 <div class="viewcode-block" id="get_config">
 <a class="viewcode-back" href="../../_autosummary/denote.registry.html#denote.registry.get_config">[docs]</a>
-</span><span id="line-196"><span class="k">def</span><span class="w"> </span><span class="nf">get_config</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-197"><span class="w">    </span><span class="sd">"""Get a backend's config without loading its adapter."""</span>
-</span><span id="line-198">    <span class="n">_discover_backends</span><span class="p">()</span>
-</span><span id="line-199">    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_registry</span><span class="p">:</span>
-</span><span id="line-200">        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown backend: '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
-</span><span id="line-201">    <span class="k">return</span> <span class="n">_registry</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"config"</span><span class="p">]</span></div>
+</span><span id="line-198"><span class="k">def</span><span class="w"> </span><span class="nf">get_config</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-199"><span class="w">    </span><span class="sd">"""Get a backend's config without loading its adapter."""</span>
+</span><span id="line-200">    <span class="n">_discover_backends</span><span class="p">()</span>
+</span><span id="line-201">    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_registry</span><span class="p">:</span>
+</span><span id="line-202">        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown backend: '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
+</span><span id="line-203">    <span class="k">return</span> <span class="n">_registry</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"config"</span><span class="p">]</span></div>
 
-</span><span id="line-202">
-</span><span id="line-203">
+</span><span id="line-204">
+</span><span id="line-205">
 <div class="viewcode-block" id="clear_registry">
 <a class="viewcode-back" href="../../_autosummary/denote.registry.html#denote.registry.clear_registry">[docs]</a>
-</span><span id="line-204"><span class="k">def</span><span class="w"> </span><span class="nf">clear_registry</span><span class="p">():</span>
-</span><span id="line-205"><span class="w">    </span><span class="sd">"""Clear all registered backends. Useful for testing."""</span>
-</span><span id="line-206">    <span class="k">global</span> <span class="n">_discovered</span>
-</span><span id="line-207">    <span class="n">_registry</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
-</span><span id="line-208">    <span class="n">_discovered</span> <span class="o">=</span> <span class="kc">False</span></div>
+</span><span id="line-206"><span class="k">def</span><span class="w"> </span><span class="nf">clear_registry</span><span class="p">():</span>
+</span><span id="line-207"><span class="w">    </span><span class="sd">"""Clear all registered backends. Useful for testing."""</span>
+</span><span id="line-208">    <span class="k">global</span> <span class="n">_discovered</span>
+</span><span id="line-209">    <span class="n">_registry</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+</span><span id="line-210">    <span class="n">_discovered</span> <span class="o">=</span> <span class="kc">False</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -417,7 +419,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=8bafd125"></script>
+    <script src="../../_static/documentation_options.js?v=2fd7553c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
