@@ -162,7 +162,11 @@ def frame_starts(n_samples: int, frame_length: int, hop: float) -> np.ndarray:
     >>> frame_starts(12, 4, 2.6).tolist()
     [0, 3, 5, 8]
     """
-    n = 1 + max(0, int((n_samples - frame_length) / hop))
+    hop = float(hop)  # a float32 would round past the end of a long signal
+    if not hop >= 1:
+        raise ValueError(f"the hop between frames is {hop:g} samples; it must be >= 1")
+    # 1e-6: a quotient that is whole must not lose its last frame to float error
+    n = 1 + max(0, int((n_samples - frame_length) / hop + 1e-6))
     return np.round(np.arange(n) * hop).astype(int)
 
 

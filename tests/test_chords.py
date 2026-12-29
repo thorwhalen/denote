@@ -181,7 +181,7 @@ def test_basic_pitch_frontend(audio):
 def test_frames_stay_on_the_time_grid_of_a_long_recording(front):
     from denote.chroma_frontends import frame_level_db
 
-    # 0.046 s is 1014.3 samples: a hop of 1014 is 65 ms off after 230 s
+    # 0.046 s is 1014.3 samples: a hop of 1014 is 68 ms off after 230 s
     hop_s, at = 0.046, 230.0
     y = np.zeros(int(240 * SR), dtype=np.float32)
     burst = np.arange(SR // 10) / SR
@@ -201,3 +201,21 @@ def test_chord_changes_are_timed_right_late_in_a_recording():
     result = denote.get_chords(y, sr=sr, audio_sr=sr, hop_s=0.0461)
     assert result.labels == ["C:maj", "F#:maj"]
     assert result.intervals[1, 0] == pytest.approx(change, abs=0.1)
+
+
+def test_frame_starts_covers_the_signal_and_no_more():
+    # 7 s at a hop of 0.07 s: 100 whole hops, though 0.07 * 22050 is a hair over 1543.5
+    n = 7 * SR
+    assert len(C.frame_starts(n + 512, 512, 0.07 * SR)) == 101
+    for hop in (0.07 * SR, 184.4, 1014.3, 1.0, np.float32(0.2) * 44100):
+        for size in (n, 35_059_719) if hop > 1000 else (n,):
+            starts = C.frame_starts(size, 220, hop)
+            left = size - 220 - starts[-1]  # less than a hop, never negative
+            assert starts[0] == 0 and 0 <= left <= float(hop)
+    assert C.frame_starts(10, 512, 100.0).tolist() == [0]
+
+
+@pytest.mark.parametrize("hop", [0, 0.4, -5, float("nan")])
+def test_a_hop_under_one_sample_is_an_error(hop):
+    with pytest.raises(ValueError, match="hop"):
+        C.frame_starts(1000, 10, hop)
