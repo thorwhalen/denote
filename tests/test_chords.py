@@ -175,3 +175,29 @@ def test_basic_pitch_frontend(audio):
     pytest.importorskip("onnxruntime")
     result = denote.get_chords(audio, sr=SR, frontend="basic_pitch")
     assert labels_at(result, MIDDLES) == WANT
+
+
+@pytest.mark.parametrize("front", ["peaks", "level"])
+def test_frames_stay_on_the_time_grid_of_a_long_recording(front):
+    from denote.chroma_frontends import frame_level_db
+
+    # 0.046 s is 1014.3 samples: a hop of 1014 is 65 ms off after 230 s
+    hop_s, at = 0.046, 230.0
+    y = np.zeros(int(240 * SR), dtype=np.float32)
+    burst = np.arange(SR // 10) / SR
+    y[int(at * SR) :][: len(burst)] = np.sin(2 * np.pi * 440 * burst)
+    if front == "peaks":
+        _, level = C.peaks_chroma(y, SR, hop_s=hop_s, window_s=0.01)
+    else:
+        level = frame_level_db(y, SR, hop_s, 0.01)
+    first = np.flatnonzero(level > level.max() - 40)[0] * hop_s
+    assert -0.01 <= first - at <= hop_s
+
+
+def test_chord_changes_are_timed_right_late_in_a_recording():
+    # 0.0461 s is 184.4 samples at 4 kHz: a hop of 184 is 0.24 s off after 110 s
+    sr, change = 4000, 110.0
+    y = render([("C:maj", change), ("F#:maj", 10.0)], sr=sr)
+    result = denote.get_chords(y, sr=sr, audio_sr=sr, hop_s=0.0461)
+    assert result.labels == ["C:maj", "F#:maj"]
+    assert result.intervals[1, 0] == pytest.approx(change, abs=0.1)
