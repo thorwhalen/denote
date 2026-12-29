@@ -1,4 +1,4 @@
-> built 2026-12-29 20:19 UTC from 2c4aced (main) · denote 0.0.21. Details: build_info.json
+> built 2026-12-29 20:22 UTC from 9ae8904 (main) · denote 0.0.22. Details: build_info.json
 
 # index.html.md
 
@@ -3126,18 +3126,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-29 20:19 UTC** from commit 2c4aced on branch main, for **denote 0.0.21** (from pyproject.toml).
+This documentation was built on **2026-12-29 20:22 UTC** from commit 9ae8904 on branch main, for **denote 0.0.22** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.21) is behind the latest release on PyPI (0.0.22): `pip install denote` gives newer code than these docs describe.
+- The documented version (0.0.22) is behind the latest release on PyPI (0.0.23): `pip install denote` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2c4aced8fefbf9f9977268d9f926fe890447e7ad |
+| Commit              | 9ae890490a93abddf7166687c88d8a5d5bb685f4 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -3148,9 +3148,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/denote                                                             |
-| Run          | 52605234012                                                                   |
+| Run          | 52605847905                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 2c4aced8fefbf9f9977268d9f926fe890447e7ad (in the history of the built commit) |
+| Event commit | 9ae890490a93abddf7166687c88d8a5d5bb685f4 (in the history of the built commit) |
 
 ## Tools
 
@@ -3175,13 +3175,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.22, newer than the documented version (0.0.21).
+Latest release: 0.0.23, newer than the documented version (0.0.22).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/denote && cd denote
-git checkout 2c4aced8fefbf9f9977268d9f926fe890447e7ad
+git checkout 9ae890490a93abddf7166687c88d8a5d5bb685f4
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

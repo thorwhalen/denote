@@ -5,19 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-29 20:19 UTC** from commit <a href="https://github.com/thorwhalen/denote/commit/2c4aced8fefbf9f9977268d9f926fe890447e7ad"><code>2c4aced</code></a> on branch <code>main</code>, for **denote 0.0.21** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-29 20:22 UTC** from commit <a href="https://github.com/thorwhalen/denote/commit/9ae890490a93abddf7166687c88d8a5d5bb685f4"><code>9ae8904</code></a> on branch <code>main</code>, for **denote 0.0.22** (from <code>pyproject.toml</code>).
 
 :::{warning}
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.21) is behind the latest release on PyPI (0.0.22): `pip install denote` gives newer code than these docs describe.
+- The documented version (0.0.22) is behind the latest release on PyPI (0.0.23): `pip install denote` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/denote/commit/2c4aced8fefbf9f9977268d9f926fe890447e7ad"><code>2c4aced8fefbf9f9977268d9f926fe890447e7ad</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/denote/commit/9ae890490a93abddf7166687c88d8a5d5bb685f4"><code>9ae890490a93abddf7166687c88d8a5d5bb685f4</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,9 +28,9 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/denote</code> |
-| Run | <a href="https://github.com/thorwhalen/denote/actions/runs/52605234012">52605234012</a> |
+| Run | <a href="https://github.com/thorwhalen/denote/actions/runs/52605847905">52605847905</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>2c4aced8fefbf9f9977268d9f926fe890447e7ad</code> (in the history of the built commit) |
+| Event commit | <code>9ae890490a93abddf7166687c88d8a5d5bb685f4</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,13 +55,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/denote/0.0.22/">0.0.22</a>, newer than the documented version (0.0.21).
+Latest release: <a href="https://pypi.org/project/denote/0.0.23/">0.0.23</a>, newer than the documented version (0.0.22).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/denote && cd denote
-git checkout 2c4aced8fefbf9f9977268d9f926fe890447e7ad
+git checkout 9ae890490a93abddf7166687c88d8a5d5bb685f4
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
