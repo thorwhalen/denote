@@ -1,7 +1,9 @@
 """Audio loading (any layout to ``(channels, frames)``), and chunked overlap-add for models
 that take bounded lengths (``chunked_apply``)."""
 
-from typing import Callable, List, Optional, Tuple, Union
+import os
+from contextlib import contextmanager
+from typing import Callable, Iterator, List, Optional, Tuple, Union
 from pathlib import Path
 
 import numpy as np
@@ -132,7 +134,8 @@ def ensure_file_path(
     """Ensure audio is available as a file path.
 
     If audio is already a path, return it as a string.
-    If it's an array, write to a temporary WAV file and return the path.
+    If it's an array, write to a temporary WAV file and return the path; the file is the
+    caller's to delete (``audio_file`` does it).
     """
     if isinstance(audio, (str, Path)):
         path = Path(audio)
@@ -147,9 +150,31 @@ def ensure_file_path(
     if sr is None:
         raise ValueError("Sample rate (sr) is required when audio is an array.")
     y, actual_sr = load_audio(audio, sr=sr, mono=True)
-    tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
-    sf.write(tmp.name, y, actual_sr)
-    return tmp.name
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        path = tmp.name
+    try:
+        sf.write(path, y, actual_sr)
+    except BaseException:
+        os.unlink(path)
+        raise
+    return path
+
+
+@contextmanager
+def audio_file(
+    audio: Union[str, Path, np.ndarray], *, sr: Optional[int] = None
+) -> Iterator[str]:
+    """``audio`` as a file path while the block runs.
+
+    A path is given back as it is (and never deleted); an array is written to a temporary
+    WAV file, deleted at the end.
+    """
+    path = ensure_file_path(audio, sr=sr)
+    try:
+        yield path
+    finally:
+        if not isinstance(audio, (str, Path)):
+            os.unlink(path)
 
 
 def chunk_bounds(n: int, *, segment: int, overlap: int) -> List[Tuple[int, int]]:

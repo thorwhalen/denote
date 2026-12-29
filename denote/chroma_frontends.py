@@ -18,6 +18,7 @@ from typing import Callable, Dict, Tuple
 import numpy as np
 
 from denote.chords import frame_starts, peaks_chroma
+from denote.util import audio_file
 
 #: Basic Pitch's lowest output pitch (A0) as a MIDI number; its note posteriors cover 88 semitones.
 BASIC_PITCH_LOWEST_MIDI = 21
@@ -48,20 +49,11 @@ def basic_pitch_chroma(
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Basic Pitch ``posterior`` ('note' or 'onset' or 'contour') folded to pitch classes, averaged
     to the ``hop_s`` grid; ``power`` compresses it (``< 1``) before the fold."""
-    import soundfile as sf
-    import tempfile
-    import os
-
     from denote.backends.basic_pitch.compat import import_basic_pitch
 
     predict, model_path = import_basic_pitch()
-    fd, path = tempfile.mkstemp(suffix=".wav")
-    os.close(fd)
-    try:
-        sf.write(path, y, sr)
+    with audio_file(y, sr=sr) as path:
         out, _, _ = predict(path, model_path)
-    finally:
-        os.unlink(path)
     post = np.asarray(out[posterior], dtype=np.float64)
     if posterior == "contour":  # 3 bins per semitone
         post = post.reshape(len(post), -1, 3).max(axis=2)

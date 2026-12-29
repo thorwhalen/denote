@@ -5,6 +5,7 @@ from functools import lru_cache
 import numpy as np
 
 from denote.base import SeparationResult
+from denote.registry import tool_import
 from denote.translation import make_kwargs_translator
 from denote.util import chunked_apply, load_audio
 
@@ -24,7 +25,8 @@ HDEMUCS_BUNDLES = ("HDEMUCS_HIGH_MUSDB_PLUS", "HDEMUCS_HIGH_MUSDB")
 @lru_cache(maxsize=2)
 def _load(bundle: str, device: str):
     """``(model, sample_rate)`` of the torchaudio.pipelines bundle named ``bundle``."""
-    import torchaudio
+    with tool_import("torchaudio_hdemucs"):
+        import torchaudio
 
     b = getattr(torchaudio.pipelines, bundle)
     return b.get_model().to(device).eval(), b.sample_rate
@@ -67,7 +69,8 @@ class Adapter:
             raise ValueError(
                 f"bundle must be one of {HDEMUCS_BUNDLES}, got {opts['bundle']!r}"
             )
-        import torch
+        with tool_import("torchaudio_hdemucs"):
+            import torch
 
         model, model_sr = _load(opts["bundle"], opts["device"])
         names = list(model.sources)

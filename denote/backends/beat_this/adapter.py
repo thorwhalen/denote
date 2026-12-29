@@ -5,6 +5,7 @@ from functools import lru_cache
 import numpy as np
 
 from denote.base import BeatResult
+from denote.registry import tool_import
 from denote.util import load_audio
 from denote.translation import make_kwargs_translator
 
@@ -15,7 +16,8 @@ BEAT_THIS_SR = 22050
 @lru_cache(maxsize=2)
 def _load(checkpoint_path: str, device: str, dbn: bool, float16: bool):
     """A ``beat_this.inference.Audio2Beats``: ``(signal, sr) -> (beats, downbeats)``."""
-    from beat_this.inference import Audio2Beats
+    with tool_import("beat_this"):
+        from beat_this.inference import Audio2Beats
 
     return Audio2Beats(
         checkpoint_path=checkpoint_path, device=device, dbn=dbn, float16=float16

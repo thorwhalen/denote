@@ -63,4 +63,4 @@ pytest -k "not slow"  # skip integration tests
 - **Progressive disclosure**: `denote.transcribe()` → `denote.services.basic_pitch.transcribe()` → `adapter.predict()`
 - **Registry**: Auto-discovery via `pkgutil.iter_modules` on `denote.backends`
 - **Translation**: `param_map` in config translates normalized → native param names
-- **Plugin system**: Entry points (`denote.backends`) for third-party registration
+- **Plugin system**: `denote.register_backend(name, config, adapter=...)` for third-party registration (nothing reads package entry points)

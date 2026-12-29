@@ -4,6 +4,7 @@ import importlib
 import importlib.util
 import pkgutil
 import warnings
+from contextlib import contextmanager
 from typing import Dict, List, Optional, Any
 
 from denote.base import COMMERCIAL_USE_VALUES
@@ -50,6 +51,27 @@ def _discover_backends():
             )
 
 
+@contextmanager
+def tool_import(name: str):
+    """Around the import of backend ``name``'s tool: a failure says what to install.
+
+    Adapters import their tool only when they run, so each does it inside this. The error
+    keeps its kind (``ModuleNotFoundError`` when the module is not there) and its ``name``.
+    """
+    try:
+        yield
+    except ImportError as e:
+        kind = (
+            ModuleNotFoundError if isinstance(e, ModuleNotFoundError) else ImportError
+        )
+        pip_install = get_config(name).get("pip_install", name)
+        raise kind(
+            f"Backend '{name}' requires: pip install {pip_install}\nOriginal error: {e}",
+            name=e.name,
+            path=e.path,
+        ) from e
+
+
 def _load_adapter(name: str):
     """Lazily load and instantiate the adapter for a backend."""
     entry = _registry.get(name)
@@ -62,15 +84,10 @@ def _load_adapter(name: str):
     module_path = entry["module_path"]
     config = entry["config"]
 
-    try:
+    with tool_import(name):
         adapter_mod = importlib.import_module(f"{module_path}.adapter")
         adapter_cls = getattr(adapter_mod, "Adapter")
         entry["adapter"] = adapter_cls(config)
-    except ImportError as e:
-        pip_install = config.get("pip_install", name)
-        raise ImportError(
-            f"Backend '{name}' requires: pip install {pip_install}\nOriginal error: {e}"
-        ) from e
 
     return entry["adapter"]
 

@@ -29,6 +29,8 @@ import sys
 import types
 from pathlib import Path
 
+from denote.registry import tool_import
+
 #: Model runtimes basic-pitch can use, by import name, and the pip name to suggest.
 MODEL_RUNTIMES = {
     "onnxruntime": "onnxruntime",
@@ -184,9 +186,10 @@ def import_basic_pitch():
     hide_broken_tensorflow()
     _check_model_runtime()
     preload_resampy()
-    import basic_pitch
-    import basic_pitch.note_creation
-    from basic_pitch.inference import predict
+    with tool_import("basic_pitch"):
+        import basic_pitch
+        import basic_pitch.note_creation
+        from basic_pitch.inference import predict
 
     restore_scipy_gaussian(basic_pitch.note_creation)
     return predict, model_path(basic_pitch)

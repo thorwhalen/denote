@@ -5,6 +5,7 @@ from functools import lru_cache
 import numpy as np
 
 from denote.base import PitchResult
+from denote.registry import tool_import
 from denote.util import load_audio, peak_normalize
 from denote.translation import make_kwargs_translator
 
@@ -27,7 +28,8 @@ def _load(model_name: str, step_size: float, sr: int, reduction: str, device: st
     Everything the model holds as state is in the key, so a cached model is never
     mutated by a later call with other options.
     """
-    from pesto import load_model
+    with tool_import("pesto"):
+        from pesto import load_model
 
     model = load_model(model_name, step_size, sampling_rate=sr).to(device).eval()
     model.reduction = reduction
