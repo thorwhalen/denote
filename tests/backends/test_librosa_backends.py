@@ -72,3 +72,26 @@ class TestLibrosaBeats:
         audio, sr = sine_array
         result = denote.get_beats(audio, sr=sr, backend='librosa_beats')
         assert result.tempo is not None
+
+
+@pytest.mark.parametrize("options", [{}, {"frame_length": 4096}, {"frame_length": 1024}])
+def test_pyin_times_use_the_hop_pyin_used(options):
+    import denote
+
+    sr = 22050
+    y = np.zeros(3 * sr)
+    y[2 * sr :] = 0.5 * np.sin(2 * np.pi * 440.0 * np.arange(sr) / sr)
+    r = denote.get_pitch(y, sr=sr, backend="librosa_pyin", **options)
+    assert r.times[-1] == pytest.approx(3.0, abs=0.05)
+    voiced = r.times[~np.isnan(r.frequencies)]
+    assert voiced[0] == pytest.approx(2.0, abs=0.1)
+
+
+def test_pyin_keeps_the_hop_it_is_given():
+    import denote
+
+    sr = 22050
+    r = denote.get_pitch(
+        np.zeros(sr), sr=sr, backend="librosa_pyin", frame_length=4096, hop_length=256
+    )
+    assert np.diff(r.times) == pytest.approx(256 / sr)

@@ -21,7 +21,8 @@ class Adapter:
             audio: File path or numpy array.
             sr: Sample rate (required if audio is an array).
             **kwargs: Normalized parameters (min_frequency, max_frequency,
-                hop_length, frame_length).
+                hop_length, frame_length). Without ``hop_length`` the hop is a
+                quarter of ``frame_length``.
 
         Returns:
             PitchResult with .times, .frequencies, .confidence fields.
@@ -34,13 +35,15 @@ class Adapter:
         # Extract y from native_kwargs (passed as array)
         native_kwargs.pop("y", None)
 
+        # librosa's own default hop, resolved here so that the times below use the same one
+        if native_kwargs.get("hop_length") is None:
+            native_kwargs["hop_length"] = native_kwargs["frame_length"] // 4
+
         f0, voiced_flag, voiced_probs = librosa.pyin(y, **native_kwargs)
 
         # Build time axis
-        hop = native_kwargs.get("hop_length") or 512
-        n_frames = len(f0)
         times = librosa.frames_to_time(
-            np.arange(n_frames), sr=actual_sr, hop_length=hop
+            np.arange(len(f0)), sr=actual_sr, hop_length=native_kwargs["hop_length"]
         )
 
         # Replace unvoiced with NaN

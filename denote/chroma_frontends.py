@@ -17,7 +17,7 @@ from typing import Callable, Dict, Tuple
 
 import numpy as np
 
-from denote.chords import peaks_chroma
+from denote.chords import frame_starts, peaks_chroma
 
 #: Basic Pitch's lowest output pitch (A0) as a MIDI number; its note posteriors cover 88 semitones.
 BASIC_PITCH_LOWEST_MIDI = 21
@@ -27,10 +27,9 @@ BASIC_PITCH_FPS = 22050 / 256
 
 def frame_level_db(y: np.ndarray, sr: int, hop_s: float, window_s: float) -> np.ndarray:
     """Frame energy in dB, frames centred at ``t * hop_s``."""
-    hop, win = max(1, int(round(hop_s * sr))), int(window_s * sr)
+    win = int(window_s * sr)
     y = np.pad(np.asarray(y, dtype=np.float64), (win // 2, win // 2))
-    n = 1 + max(0, (len(y) - win) // hop)
-    idx = np.arange(win)[None, :] + hop * np.arange(n)[:, None]
+    idx = np.arange(win)[None, :] + frame_starts(len(y), win, hop_s * sr)[:, None]
     return 10 * np.log10(np.maximum((y[idx] ** 2).sum(axis=1), 1e-20))
 
 

@@ -152,12 +152,29 @@ def chord_templates(
 # --- front end -------------------------------------------------------------------------------
 
 
-def _stft_magnitude(y: np.ndarray, n_fft: int, hop: int) -> np.ndarray:
+def frame_starts(n_samples: int, frame_length: int, hop: float) -> np.ndarray:
+    """The first sample of each whole frame, frame ``t`` starting at ``t * hop`` rounded.
+
+    ``hop`` may be fractional (seconds times a rate rarely gives whole samples): each start is
+    rounded by itself, so the frames stay within half a sample of ``t * hop`` however long the
+    signal, where a hop rounded once would drift.
+
+    >>> frame_starts(12, 4, 2.6).tolist()
+    [0, 3, 5, 8]
+    """
+    hop = float(hop)  # a float32 would round past the end of a long signal
+    if not hop >= 1:
+        raise ValueError(f"the hop between frames is {hop:g} samples; it must be >= 1")
+    # 1e-6: a quotient that is whole must not lose its last frame to float error
+    n = 1 + max(0, int((n_samples - frame_length) / hop + 1e-6))
+    return np.round(np.arange(n) * hop).astype(int)
+
+
+def _stft_magnitude(y: np.ndarray, n_fft: int, hop: float) -> np.ndarray:
     """Hann-windowed magnitudes ``(frames, bins)``; frame ``t`` is centred on sample ``t * hop``."""
     y = np.pad(np.asarray(y, dtype=np.float32), (n_fft // 2, n_fft // 2))
-    n = 1 + max(0, (len(y) - n_fft) // hop)
     window = np.hanning(n_fft).astype(np.float32)
-    idx = np.arange(n_fft)[None, :] + hop * np.arange(n)[:, None]
+    idx = np.arange(n_fft)[None, :] + frame_starts(len(y), n_fft, hop)[:, None]
     return np.abs(np.fft.rfft(y[idx] * window, axis=1)).astype(np.float32)
 
 
@@ -180,8 +197,7 @@ def peaks_chroma(
     ``log(1 + log_compression * |X| / frame max)``. Frame ``t`` is centred at ``t * hop_s``.
     """
     n_fft = 1 << int(np.ceil(np.log2(window_s * sr)))
-    hop = max(1, int(round(hop_s * sr)))
-    S = _stft_magnitude(y, n_fft, hop)
+    S = _stft_magnitude(y, n_fft, hop_s * sr)
     a, b, c = S[:, :-2], S[:, 1:-1], S[:, 2:]
     top = S.max(axis=1, keepdims=True)
     peak = (b > a) & (b >= c) & (b > top * 10 ** (-floor_db / 20))
