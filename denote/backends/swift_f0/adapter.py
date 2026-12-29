@@ -5,6 +5,7 @@ from functools import lru_cache
 import numpy as np
 
 from denote.base import PitchResult
+from denote.registry import tool_import
 from denote.util import load_audio, peak_normalize
 from denote.translation import make_kwargs_translator
 
@@ -15,7 +16,8 @@ SWIFT_F0_SR = 16000
 @lru_cache(maxsize=2)
 def _load(threads):
     """A ``swift_f0.SwiftF0`` detector (builds an ONNX session: reuse it)."""
-    from swift_f0 import SwiftF0
+    with tool_import("swift_f0"):
+        from swift_f0 import SwiftF0
 
     return SwiftF0(threads=threads)
 

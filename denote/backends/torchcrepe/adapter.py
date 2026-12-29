@@ -3,6 +3,7 @@
 import numpy as np
 
 from denote.base import PitchResult
+from denote.registry import tool_import
 from denote.util import load_audio
 from denote.translation import make_kwargs_translator
 
@@ -41,8 +42,9 @@ class Adapter:
         Returns:
             PitchResult with .times, .frequencies, .confidence fields.
         """
-        import torch
-        import torchcrepe
+        with tool_import("torchcrepe"):
+            import torch
+            import torchcrepe
 
         y, actual_sr = load_audio(audio, sr=sr, mono=True)
 

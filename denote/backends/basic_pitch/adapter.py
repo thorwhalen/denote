@@ -1,7 +1,7 @@
 """Adapter for Basic Pitch (Spotify) — audio to MIDI transcription."""
 
 from denote.base import TranscriptionResult, NoteEvent
-from denote.util import ensure_file_path
+from denote.util import audio_file
 from denote.translation import make_kwargs_translator
 
 
@@ -28,15 +28,15 @@ class Adapter:
         # Works around basic-pitch's stale pins and prefers the ONNX model (issue #2)
         predict, model_path = import_basic_pitch()
 
-        audio_path = ensure_file_path(audio, sr=sr)
         native_kwargs = self._translate(**kwargs)
 
         # Remove audio_path from native_kwargs if present (it's positional)
         native_kwargs.pop("audio_path", None)
 
-        model_output, midi_data, note_events = predict(
-            audio_path, model_path, **native_kwargs
-        )
+        with audio_file(audio, sr=sr) as audio_path:
+            model_output, midi_data, note_events = predict(
+                audio_path, model_path, **native_kwargs
+            )
 
         notes = [
             NoteEvent(

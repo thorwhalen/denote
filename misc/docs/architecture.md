@@ -299,20 +299,19 @@ Core tests (registry, services, translation, base types) run without any backend
 
 ## Plugin System
 
-Third parties can register backends via:
+Third parties register a backend by calling `register_backend`, with an adapter instance:
 
-1. **Entry points** (preferred):
-```toml
-[project.entry-points."denote.backends"]
-my_backend = "my_package.denote_plugin:BACKEND_CONFIG"
-```
-
-2. **Programmatic registration**:
 ```python
 import denote
 
-denote.register_backend("my_tool", config=my_config, adapter=MyAdapter)
+denote.register_backend("my_tool", config=my_config, adapter=MyAdapter(my_config))
 ```
+
+or without one, to load it on first use: `my_config["module_path"] = "my_package.my_tool"` names
+a package whose `adapter` module has a class `Adapter` that takes the config.
+
+denote does not look for package entry points: a plugin is there once its `register_backend` call
+has run.
 
 ## Dependency Graph
 

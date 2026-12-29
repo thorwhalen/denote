@@ -54,7 +54,7 @@ pytest -k "not slow"  # skip integration tests
 - Facade functions accept `audio: Union[str, Path, np.ndarray]` + optional `sr: int`
 - All time values in **seconds** (never frames, ms, or samples)
 - Result dataclasses always have a `.raw` field for backend-specific output
-- Backends are lazy-imported; never import a backend at module level
+- Backends are lazy-imported; never import a backend at module level. Import its tool inside `with tool_import(name):` (`denote.registry`), so that a missing one says what to install
 - Each backend subpackage must have `config.py` with `BACKEND_CONFIG` dict, including `weights_license` and `commercial_use` (one of `denote.base.COMMERCIAL_USE_VALUES`), with the licence's source URL in a comment; `tests/test_backend_table.py` enforces both fields
 - Tests that require a backend use `pytest.importorskip()`; isolated backends' worker files are tested in-process against fake upstream modules, and real-environment tests run only with `DENOTE_TEST_REAL_ENVS=1` and the environment built
 
@@ -63,4 +63,4 @@ pytest -k "not slow"  # skip integration tests
 - **Progressive disclosure**: `denote.transcribe()` → `denote.services.basic_pitch.transcribe()` → `adapter.predict()`
 - **Registry**: Auto-discovery via `pkgutil.iter_modules` on `denote.backends`
 - **Translation**: `param_map` in config translates normalized → native param names
-- **Plugin system**: Entry points (`denote.backends`) for third-party registration
+- **Plugin system**: `denote.register_backend(name, config, adapter=...)` for third-party registration (nothing reads package entry points)
