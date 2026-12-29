@@ -66,11 +66,12 @@ def tool_import(name: str, *, pip_install: Optional[str] = None):
         kind = (
             ModuleNotFoundError if isinstance(e, ModuleNotFoundError) else ImportError
         )
-        requirements = (
-            pip_install or get_config(name).get("pip_install", name)
-        ).split()
-        # quoted, as a shell reads the > of a version bound as a redirection
-        what = " ".join(f'"{r}"' if set(r) & set("<>=[") else r for r in requirements)
+        what = str(pip_install or get_config(name).get("pip_install") or name)
+        if not set(what) & set("\"';"):  # else a plugin wrote it for a shell itself
+            # quoted, as a shell reads the > of a version bound as a redirection
+            what = " ".join(
+                f'"{r}"' if set(r) & set("<>[") else r for r in what.split()
+            )
         raise kind(
             f"Backend '{name}' requires: pip install {what}\nOriginal error: {e}",
             name=e.name,

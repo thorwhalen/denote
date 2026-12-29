@@ -11,6 +11,8 @@ from denote.translation import make_kwargs_translator
 
 #: The rate Beat This! computes its spectrogram at; audio is resampled to it here.
 BEAT_THIS_SR = 22050
+#: What ``dbn=True`` needs. PyPI's madmom takes no Python that denote runs on.
+MADMOM_PIP_INSTALL = "git+https://github.com/CPJKU/madmom.git"
 
 
 @lru_cache(maxsize=2)
@@ -19,7 +21,7 @@ def _load(checkpoint_path: str, device: str, dbn: bool, float16: bool):
     with tool_import("beat_this"):
         from beat_this.inference import Audio2Beats
     if dbn:  # beat_this imports it for this option only
-        with tool_import("beat_this", pip_install="madmom"):
+        with tool_import("beat_this", pip_install=MADMOM_PIP_INSTALL):
             import madmom  # noqa: F401
 
     return Audio2Beats(

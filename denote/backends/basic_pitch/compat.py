@@ -184,7 +184,10 @@ def model_path(basic_pitch: types.ModuleType) -> Path:
 def import_basic_pitch():
     """Import basic-pitch with the fixes above; return ``(predict, model_path)``."""
     with tool_import("basic_pitch"):  # before its runtime, which is no use without it
-        if importlib.util.find_spec("basic_pitch") is None:
+        if (
+            sys.modules.get("basic_pitch") is None
+            and importlib.util.find_spec("basic_pitch") is None
+        ):
             raise ModuleNotFoundError(
                 "No module named 'basic_pitch'", name="basic_pitch"
             )

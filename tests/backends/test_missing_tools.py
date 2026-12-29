@@ -71,10 +71,51 @@ def test_beat_this_names_the_package_its_dbn_option_needs(monkeypatch):
     monkeypatch.setitem(sys.modules, "beat_this.inference", inference)
     _hide(monkeypatch, "madmom")
     adapter._load.cache_clear()
-    with pytest.raises(ModuleNotFoundError, match="requires: pip install madmom"):
+    with pytest.raises(ModuleNotFoundError, match=r"requires: pip install git\+https://.*/madmom"):
         denote.get_beats(
             np.zeros(SR, dtype=np.float32), sr=SR, backend="beat_this", dbn=True
         )
+
+
+def _message(**config):
+    from denote import registry
+
+    config = {"name": "zz_plugin", "tasks": ["my_task"], **config}
+    registry.register_backend("zz_plugin", config)
+    try:
+        with pytest.raises(ImportError) as caught:
+            with tool_import("zz_plugin"):
+                raise ImportError("gone")
+    finally:
+        registry._registry.pop("zz_plugin")
+    return str(caught.value).splitlines()[0].partition(" requires: ")[2]
+
+
+@pytest.mark.parametrize(
+    "pip_install, command",
+    [
+        ("tool", "pip install tool"),
+        ("tool>=1 other[x]", 'pip install "tool>=1" "other[x]"'),
+        ('"tool>=1"', 'pip install "tool>=1"'),
+        ("'tool>=1; python_version<\"3.12\"'",) * 2,
+        ("git+https://example.com/tool.git", "pip install git+https://example.com/tool.git"),
+        (None, "pip install zz_plugin"),
+    ],
+)
+def test_the_install_command_of_a_plugin_is_one_a_shell_takes(pip_install, command):
+    assert _message(pip_install=pip_install).endswith(command)
+
+
+def test_without_a_model_runtime_the_message_names_the_runtime(monkeypatch):
+    import types
+
+    from denote.backends.basic_pitch import compat
+
+    monkeypatch.setitem(sys.modules, "basic_pitch", types.ModuleType("basic_pitch"))
+    monkeypatch.setattr(compat, "MODEL_RUNTIMES", {"no_such_runtime_xyz": "x"})
+    monkeypatch.setattr(compat, "hide_broken_tensorflow", lambda: False)
+    with pytest.raises(ImportError, match="needs a model runtime"):
+        compat.import_basic_pitch()
 
 
 def test_a_tool_that_is_there_but_broken_is_not_called_missing():
