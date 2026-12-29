@@ -4,8 +4,9 @@ Adapter for Beat This! — transformer beat and downbeat tracking.
 
 ### Module Attributes
 
-| [`BEAT_THIS_SR`](#denote.backends.beat_this.adapter.BEAT_THIS_SR)   | The rate Beat This! computes its spectrogram at; audio is resampled to it here.   |
-|-----------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| [`BEAT_THIS_SR`](#denote.backends.beat_this.adapter.BEAT_THIS_SR)       | The rate Beat This! computes its spectrogram at; audio is resampled to it here.   |
+|---------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| [`MADMOM_PIP_INSTALL`](#denote.backends.beat_this.adapter.MADMOM_PIP_INSTALL) | What `dbn=True` needs.                                                            |
 
 ### Functions
 
@@ -40,6 +41,10 @@ Track beats and downbeats with Beat This!.
 ### denote.backends.beat_this.adapter.BEAT_THIS_SR *= 22050*
 
 The rate Beat This! computes its spectrogram at; audio is resampled to it here.
+
+### denote.backends.beat_this.adapter.MADMOM_PIP_INSTALL *= 'git+https://github.com/CPJKU/madmom.git'*
+
+What `dbn=True` needs. PyPI’s madmom takes no Python that denote runs on.
 
 ### denote.backends.beat_this.adapter.tempo_from_beats(beats)
 

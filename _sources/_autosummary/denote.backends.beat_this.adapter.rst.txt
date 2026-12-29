@@ -9,6 +9,7 @@ denote.backends.beat\_this.adapter
    .. autosummary::
    
       BEAT_THIS_SR
+      MADMOM_PIP_INSTALL
    
    .. rubric:: Functions
 

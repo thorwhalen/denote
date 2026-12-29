@@ -185,106 +185,108 @@
 </span><span id="line-5"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 </span><span id="line-6">
 </span><span id="line-7"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">PitchResult</span>
-</span><span id="line-8"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_audio</span><span class="p">,</span> <span class="n">peak_normalize</span>
-</span><span id="line-9"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.translation</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_kwargs_translator</span>
-</span><span id="line-10">
+</span><span id="line-8"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">tool_import</span>
+</span><span id="line-9"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_audio</span><span class="p">,</span> <span class="n">peak_normalize</span>
+</span><span id="line-10"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.translation</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_kwargs_translator</span>
 </span><span id="line-11">
+</span><span id="line-12">
 <div class="viewcode-block" id="frame_period">
 <a class="viewcode-back" href="../../../../_autosummary/denote.backends.pesto.adapter.html#denote.backends.pesto.adapter.frame_period">[docs]</a>
-</span><span id="line-12"><span class="k">def</span><span class="w"> </span><span class="nf">frame_period</span><span class="p">(</span><span class="n">step_size_ms</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">sr</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-</span><span id="line-13"><span class="w">    </span><span class="sd">"""Seconds between PESTO's frames for a ``step_size_ms`` step at ``sr``.</span>
-</span><span id="line-14">
-</span><span id="line-15"><span class="sd">    PESTO rounds the step to whole samples (``int(step * sr / 1000 + 0.5)``), so</span>
-</span><span id="line-16"><span class="sd">    the true period is that hop over ``sr``, not ``step_size_ms / 1000``: at</span>
-</span><span id="line-17"><span class="sd">    22050 Hz a 10 ms step is 221 samples (10.023 ms), and times built from the</span>
-</span><span id="line-18"><span class="sd">    nominal step drift 0.23 % (0.7 s at 5 minutes).</span>
-</span><span id="line-19"><span class="sd">    """</span>
-</span><span id="line-20">    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">step_size_ms</span> <span class="o">*</span> <span class="n">sr</span> <span class="o">/</span> <span class="mi">1000</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="n">sr</span></div>
+</span><span id="line-13"><span class="k">def</span><span class="w"> </span><span class="nf">frame_period</span><span class="p">(</span><span class="n">step_size_ms</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">sr</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span id="line-14"><span class="w">    </span><span class="sd">"""Seconds between PESTO's frames for a ``step_size_ms`` step at ``sr``.</span>
+</span><span id="line-15">
+</span><span id="line-16"><span class="sd">    PESTO rounds the step to whole samples (``int(step * sr / 1000 + 0.5)``), so</span>
+</span><span id="line-17"><span class="sd">    the true period is that hop over ``sr``, not ``step_size_ms / 1000``: at</span>
+</span><span id="line-18"><span class="sd">    22050 Hz a 10 ms step is 221 samples (10.023 ms), and times built from the</span>
+</span><span id="line-19"><span class="sd">    nominal step drift 0.23 % (0.7 s at 5 minutes).</span>
+</span><span id="line-20"><span class="sd">    """</span>
+</span><span id="line-21">    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">step_size_ms</span> <span class="o">*</span> <span class="n">sr</span> <span class="o">/</span> <span class="mi">1000</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="n">sr</span></div>
 
-</span><span id="line-21">
 </span><span id="line-22">
-</span><span id="line-23"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-</span><span id="line-24"><span class="k">def</span><span class="w"> </span><span class="nf">_load</span><span class="p">(</span><span class="n">model_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">step_size</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">sr</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">reduction</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-25"><span class="w">    </span><span class="sd">"""A PESTO model for one (checkpoint, step, rate, reduction, device).</span>
-</span><span id="line-26">
-</span><span id="line-27"><span class="sd">    Everything the model holds as state is in the key, so a cached model is never</span>
-</span><span id="line-28"><span class="sd">    mutated by a later call with other options.</span>
-</span><span id="line-29"><span class="sd">    """</span>
-</span><span id="line-30">    <span class="kn">from</span><span class="w"> </span><span class="nn">pesto</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_model</span>
-</span><span id="line-31">
-</span><span id="line-32">    <span class="n">model</span> <span class="o">=</span> <span class="n">load_model</span><span class="p">(</span><span class="n">model_name</span><span class="p">,</span> <span class="n">step_size</span><span class="p">,</span> <span class="n">sampling_rate</span><span class="o">=</span><span class="n">sr</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
-</span><span id="line-33">    <span class="n">model</span><span class="o">.</span><span class="n">reduction</span> <span class="o">=</span> <span class="n">reduction</span>
-</span><span id="line-34">    <span class="k">return</span> <span class="n">model</span>
-</span><span id="line-35">
-</span><span id="line-36">
-</span><span id="line-37"><span class="k">def</span><span class="w"> </span><span class="nf">_predict</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sr</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-38"><span class="w">    </span><span class="sd">"""Run ``model`` on mono ``y``: numpy ``pitch`` (Hz), ``confidence``, ``volume``,</span>
-</span><span id="line-39"><span class="sd">    ``activations``. The only torch-touching step (the seam tests replace)."""</span>
-</span><span id="line-40">    <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-</span><span id="line-41">
-</span><span id="line-42">    <span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
-</span><span id="line-43">    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">inference_mode</span><span class="p">():</span>
-</span><span id="line-44">        <span class="n">pitch</span><span class="p">,</span> <span class="n">confidence</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">activations</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span>
-</span><span id="line-45">            <span class="n">x</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">convert_to_freq</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">return_activations</span><span class="o">=</span><span class="kc">True</span>
-</span><span id="line-46">        <span class="p">)</span>
-</span><span id="line-47">    <span class="k">return</span> <span class="p">{</span>
-</span><span id="line-48">        <span class="s2">"pitch"</span><span class="p">:</span> <span class="n">pitch</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span>
-</span><span id="line-49">        <span class="s2">"confidence"</span><span class="p">:</span> <span class="n">confidence</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span>
-</span><span id="line-50">        <span class="s2">"volume"</span><span class="p">:</span> <span class="n">volume</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
-</span><span id="line-51">        <span class="s2">"activations"</span><span class="p">:</span> <span class="n">activations</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
-</span><span id="line-52">    <span class="p">}</span>
-</span><span id="line-53">
-</span><span id="line-54">
+</span><span id="line-23">
+</span><span id="line-24"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</span><span id="line-25"><span class="k">def</span><span class="w"> </span><span class="nf">_load</span><span class="p">(</span><span class="n">model_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">step_size</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">sr</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">reduction</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-26"><span class="w">    </span><span class="sd">"""A PESTO model for one (checkpoint, step, rate, reduction, device).</span>
+</span><span id="line-27">
+</span><span id="line-28"><span class="sd">    Everything the model holds as state is in the key, so a cached model is never</span>
+</span><span id="line-29"><span class="sd">    mutated by a later call with other options.</span>
+</span><span id="line-30"><span class="sd">    """</span>
+</span><span id="line-31">    <span class="k">with</span> <span class="n">tool_import</span><span class="p">(</span><span class="s2">"pesto"</span><span class="p">):</span>
+</span><span id="line-32">        <span class="kn">from</span><span class="w"> </span><span class="nn">pesto</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_model</span>
+</span><span id="line-33">
+</span><span id="line-34">    <span class="n">model</span> <span class="o">=</span> <span class="n">load_model</span><span class="p">(</span><span class="n">model_name</span><span class="p">,</span> <span class="n">step_size</span><span class="p">,</span> <span class="n">sampling_rate</span><span class="o">=</span><span class="n">sr</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+</span><span id="line-35">    <span class="n">model</span><span class="o">.</span><span class="n">reduction</span> <span class="o">=</span> <span class="n">reduction</span>
+</span><span id="line-36">    <span class="k">return</span> <span class="n">model</span>
+</span><span id="line-37">
+</span><span id="line-38">
+</span><span id="line-39"><span class="k">def</span><span class="w"> </span><span class="nf">_predict</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sr</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-40"><span class="w">    </span><span class="sd">"""Run ``model`` on mono ``y``: numpy ``pitch`` (Hz), ``confidence``, ``volume``,</span>
+</span><span id="line-41"><span class="sd">    ``activations``. The only torch-touching step (the seam tests replace)."""</span>
+</span><span id="line-42">    <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+</span><span id="line-43">
+</span><span id="line-44">    <span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+</span><span id="line-45">    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">inference_mode</span><span class="p">():</span>
+</span><span id="line-46">        <span class="n">pitch</span><span class="p">,</span> <span class="n">confidence</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">activations</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span>
+</span><span id="line-47">            <span class="n">x</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">convert_to_freq</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">return_activations</span><span class="o">=</span><span class="kc">True</span>
+</span><span id="line-48">        <span class="p">)</span>
+</span><span id="line-49">    <span class="k">return</span> <span class="p">{</span>
+</span><span id="line-50">        <span class="s2">"pitch"</span><span class="p">:</span> <span class="n">pitch</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span>
+</span><span id="line-51">        <span class="s2">"confidence"</span><span class="p">:</span> <span class="n">confidence</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span>
+</span><span id="line-52">        <span class="s2">"volume"</span><span class="p">:</span> <span class="n">volume</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
+</span><span id="line-53">        <span class="s2">"activations"</span><span class="p">:</span> <span class="n">activations</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
+</span><span id="line-54">    <span class="p">}</span>
+</span><span id="line-55">
+</span><span id="line-56">
 <div class="viewcode-block" id="Adapter">
 <a class="viewcode-back" href="../../../../_autosummary/denote.backends.pesto.adapter.html#denote.backends.pesto.adapter.Adapter">[docs]</a>
-</span><span id="line-55"><span class="k">class</span><span class="w"> </span><span class="nc">Adapter</span><span class="p">:</span>
-</span><span id="line-56"><span class="w">    </span><span class="sd">"""PESTO adapter for monophonic pitch/F0 estimation."""</span>
-</span><span id="line-57">
-</span><span id="line-58">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
-</span><span id="line-59">        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span> <span class="o">=</span> <span class="n">config</span>
-</span><span id="line-60">        <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span> <span class="o">=</span> <span class="n">make_kwargs_translator</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"param_map"</span><span class="p">])</span>
-</span><span id="line-61">
+</span><span id="line-57"><span class="k">class</span><span class="w"> </span><span class="nc">Adapter</span><span class="p">:</span>
+</span><span id="line-58"><span class="w">    </span><span class="sd">"""PESTO adapter for monophonic pitch/F0 estimation."""</span>
+</span><span id="line-59">
+</span><span id="line-60">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span id="line-61">        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span> <span class="o">=</span> <span class="n">config</span>
+</span><span id="line-62">        <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span> <span class="o">=</span> <span class="n">make_kwargs_translator</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"param_map"</span><span class="p">])</span>
+</span><span id="line-63">
 <div class="viewcode-block" id="Adapter.get_pitch">
 <a class="viewcode-back" href="../../../../_autosummary/denote.backends.pesto.adapter.html#denote.backends.pesto.adapter.Adapter.get_pitch">[docs]</a>
-</span><span id="line-62">    <span class="k">def</span><span class="w"> </span><span class="nf">get_pitch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">audio</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-</span><span id="line-63"><span class="w">        </span><span class="sd">"""Estimate pitch from audio with PESTO.</span>
-</span><span id="line-64">
-</span><span id="line-65"><span class="sd">        Args:</span>
-</span><span id="line-66"><span class="sd">            audio: File path, numpy array or torch tensor.</span>
-</span><span id="line-67"><span class="sd">            sr: Sample rate (required if audio is an array).</span>
-</span><span id="line-68"><span class="sd">            **kwargs: Normalized parameters: ``step_size_ms`` (default 10),</span>
-</span><span id="line-69"><span class="sd">                ``model`` (checkpoint name or path), ``reduction``, ``device``,</span>
-</span><span id="line-70"><span class="sd">                ``confidence_threshold`` (default 0.5), ``normalize`` (default</span>
-</span><span id="line-71"><span class="sd">                True: peak-normalise first, since PESTO's confidence falls with</span>
-</span><span id="line-72"><span class="sd">                level and no frame is voiced at -30 dBFS; False passes the level</span>
-</span><span id="line-73"><span class="sd">                through).</span>
-</span><span id="line-74">
-</span><span id="line-75"><span class="sd">        Returns:</span>
-</span><span id="line-76"><span class="sd">            PitchResult with .times, .frequencies (NaN where unvoiced) and</span>
-</span><span id="line-77"><span class="sd">            .confidence; ``.raw`` holds the pitch, volume and activations.</span>
-</span><span id="line-78"><span class="sd">        """</span>
-</span><span id="line-79">        <span class="n">y</span><span class="p">,</span> <span class="n">actual_sr</span> <span class="o">=</span> <span class="n">load_audio</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-80">        <span class="n">opts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="line-81">        <span class="n">y</span> <span class="o">=</span> <span class="n">peak_normalize</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="k">if</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"normalize"</span><span class="p">]</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
-</span><span id="line-82">        <span class="n">model</span> <span class="o">=</span> <span class="n">_load</span><span class="p">(</span>
-</span><span id="line-83">            <span class="n">opts</span><span class="p">[</span><span class="s2">"model_name"</span><span class="p">],</span>
-</span><span id="line-84">            <span class="n">opts</span><span class="p">[</span><span class="s2">"step_size"</span><span class="p">],</span>
-</span><span id="line-85">            <span class="n">actual_sr</span><span class="p">,</span>
-</span><span id="line-86">            <span class="n">opts</span><span class="p">[</span><span class="s2">"reduction"</span><span class="p">],</span>
-</span><span id="line-87">            <span class="n">opts</span><span class="p">[</span><span class="s2">"device"</span><span class="p">],</span>
-</span><span id="line-88">        <span class="p">)</span>
-</span><span id="line-89">        <span class="n">out</span> <span class="o">=</span> <span class="n">_predict</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">actual_sr</span><span class="p">,</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"device"</span><span class="p">])</span>
-</span><span id="line-90">        <span class="n">pitch</span><span class="p">,</span> <span class="n">confidence</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"pitch"</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="s2">"confidence"</span><span class="p">]</span>
-</span><span id="line-91">        <span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pitch</span><span class="p">))</span> <span class="o">*</span> <span class="n">frame_period</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"step_size"</span><span class="p">],</span> <span class="n">actual_sr</span><span class="p">)</span>
-</span><span id="line-92">        <span class="n">frequencies</span> <span class="o">=</span> <span class="n">pitch</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-</span><span id="line-93">        <span class="n">frequencies</span><span class="p">[</span><span class="n">confidence</span> <span class="o">&lt;</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"confidence_threshold"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
-</span><span id="line-94">        <span class="k">return</span> <span class="n">PitchResult</span><span class="p">(</span>
-</span><span id="line-95">            <span class="n">times</span><span class="o">=</span><span class="n">times</span><span class="p">,</span>
-</span><span id="line-96">            <span class="n">frequencies</span><span class="o">=</span><span class="n">frequencies</span><span class="p">,</span>
-</span><span id="line-97">            <span class="n">confidence</span><span class="o">=</span><span class="n">confidence</span><span class="p">,</span>
-</span><span id="line-98">            <span class="n">raw</span><span class="o">=</span><span class="n">out</span><span class="p">,</span>
-</span><span id="line-99">            <span class="n">backend</span><span class="o">=</span><span class="s2">"pesto"</span><span class="p">,</span>
-</span><span id="line-100">        <span class="p">)</span></div>
+</span><span id="line-64">    <span class="k">def</span><span class="w"> </span><span class="nf">get_pitch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">audio</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+</span><span id="line-65"><span class="w">        </span><span class="sd">"""Estimate pitch from audio with PESTO.</span>
+</span><span id="line-66">
+</span><span id="line-67"><span class="sd">        Args:</span>
+</span><span id="line-68"><span class="sd">            audio: File path, numpy array or torch tensor.</span>
+</span><span id="line-69"><span class="sd">            sr: Sample rate (required if audio is an array).</span>
+</span><span id="line-70"><span class="sd">            **kwargs: Normalized parameters: ``step_size_ms`` (default 10),</span>
+</span><span id="line-71"><span class="sd">                ``model`` (checkpoint name or path), ``reduction``, ``device``,</span>
+</span><span id="line-72"><span class="sd">                ``confidence_threshold`` (default 0.5), ``normalize`` (default</span>
+</span><span id="line-73"><span class="sd">                True: peak-normalise first, since PESTO's confidence falls with</span>
+</span><span id="line-74"><span class="sd">                level and no frame is voiced at -30 dBFS; False passes the level</span>
+</span><span id="line-75"><span class="sd">                through).</span>
+</span><span id="line-76">
+</span><span id="line-77"><span class="sd">        Returns:</span>
+</span><span id="line-78"><span class="sd">            PitchResult with .times, .frequencies (NaN where unvoiced) and</span>
+</span><span id="line-79"><span class="sd">            .confidence; ``.raw`` holds the pitch, volume and activations.</span>
+</span><span id="line-80"><span class="sd">        """</span>
+</span><span id="line-81">        <span class="n">y</span><span class="p">,</span> <span class="n">actual_sr</span> <span class="o">=</span> <span class="n">load_audio</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-82">        <span class="n">opts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="line-83">        <span class="n">y</span> <span class="o">=</span> <span class="n">peak_normalize</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="k">if</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"normalize"</span><span class="p">]</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+</span><span id="line-84">        <span class="n">model</span> <span class="o">=</span> <span class="n">_load</span><span class="p">(</span>
+</span><span id="line-85">            <span class="n">opts</span><span class="p">[</span><span class="s2">"model_name"</span><span class="p">],</span>
+</span><span id="line-86">            <span class="n">opts</span><span class="p">[</span><span class="s2">"step_size"</span><span class="p">],</span>
+</span><span id="line-87">            <span class="n">actual_sr</span><span class="p">,</span>
+</span><span id="line-88">            <span class="n">opts</span><span class="p">[</span><span class="s2">"reduction"</span><span class="p">],</span>
+</span><span id="line-89">            <span class="n">opts</span><span class="p">[</span><span class="s2">"device"</span><span class="p">],</span>
+</span><span id="line-90">        <span class="p">)</span>
+</span><span id="line-91">        <span class="n">out</span> <span class="o">=</span> <span class="n">_predict</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">actual_sr</span><span class="p">,</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"device"</span><span class="p">])</span>
+</span><span id="line-92">        <span class="n">pitch</span><span class="p">,</span> <span class="n">confidence</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"pitch"</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="s2">"confidence"</span><span class="p">]</span>
+</span><span id="line-93">        <span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pitch</span><span class="p">))</span> <span class="o">*</span> <span class="n">frame_period</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"step_size"</span><span class="p">],</span> <span class="n">actual_sr</span><span class="p">)</span>
+</span><span id="line-94">        <span class="n">frequencies</span> <span class="o">=</span> <span class="n">pitch</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+</span><span id="line-95">        <span class="n">frequencies</span><span class="p">[</span><span class="n">confidence</span> <span class="o">&lt;</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"confidence_threshold"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+</span><span id="line-96">        <span class="k">return</span> <span class="n">PitchResult</span><span class="p">(</span>
+</span><span id="line-97">            <span class="n">times</span><span class="o">=</span><span class="n">times</span><span class="p">,</span>
+</span><span id="line-98">            <span class="n">frequencies</span><span class="o">=</span><span class="n">frequencies</span><span class="p">,</span>
+</span><span id="line-99">            <span class="n">confidence</span><span class="o">=</span><span class="n">confidence</span><span class="p">,</span>
+</span><span id="line-100">            <span class="n">raw</span><span class="o">=</span><span class="n">out</span><span class="p">,</span>
+</span><span id="line-101">            <span class="n">backend</span><span class="o">=</span><span class="s2">"pesto"</span><span class="p">,</span>
+</span><span id="line-102">        <span class="p">)</span></div>
 </div>
 
 </span></code></pre></div>

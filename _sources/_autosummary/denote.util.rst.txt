@@ -15,6 +15,7 @@ denote.util
 
    .. autosummary::
    
+      audio_file
       channels_first
       chunk_bounds
       chunked_apply

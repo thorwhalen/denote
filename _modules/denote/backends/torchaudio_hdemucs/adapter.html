@@ -185,109 +185,112 @@
 </span><span id="line-5"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 </span><span id="line-6">
 </span><span id="line-7"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">SeparationResult</span>
-</span><span id="line-8"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.translation</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_kwargs_translator</span>
-</span><span id="line-9"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">chunked_apply</span><span class="p">,</span> <span class="n">load_audio</span>
-</span><span id="line-10">
-</span><span id="line-11"><span class="c1">#: Shortest input HDemucs accepts for sure. Measured on the torchaudio bundles</span>
-</span><span id="line-12"><span class="c1">#: (nfft 4096, hop 1024): lengths 769..1024 and &gt;= 1281 run, 1..768 and 1025..1280</span>
-</span><span id="line-13"><span class="c1">#: fail inside ``_spec`` ("Spectrogram's last dimension must be ..."), because its</span>
-</span><span id="line-14"><span class="c1">#: reflect padding falls back to extra zero padding that changes the frame count.</span>
-</span><span id="line-15"><span class="c1">#: Shorter chunks are zero-padded to this and cropped back.</span>
-</span><span id="line-16"><span class="n">MIN_FRAMES</span> <span class="o">=</span> <span class="mi">1281</span>
-</span><span id="line-17">
-</span><span id="line-18"><span class="c1">#: Added to the mix's std before normalizing, so silence does not divide by zero.</span>
-</span><span id="line-19"><span class="n">NORM_EPS</span> <span class="o">=</span> <span class="mf">1e-8</span>
-</span><span id="line-20"><span class="c1">#: The torchaudio.pipelines bundles this adapter runs (four-stem Hybrid Demucs).</span>
-</span><span id="line-21"><span class="n">HDEMUCS_BUNDLES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"HDEMUCS_HIGH_MUSDB_PLUS"</span><span class="p">,</span> <span class="s2">"HDEMUCS_HIGH_MUSDB"</span><span class="p">)</span>
-</span><span id="line-22">
+</span><span id="line-8"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">tool_import</span>
+</span><span id="line-9"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.translation</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_kwargs_translator</span>
+</span><span id="line-10"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">chunked_apply</span><span class="p">,</span> <span class="n">load_audio</span>
+</span><span id="line-11">
+</span><span id="line-12"><span class="c1">#: Shortest input HDemucs accepts for sure. Measured on the torchaudio bundles</span>
+</span><span id="line-13"><span class="c1">#: (nfft 4096, hop 1024): lengths 769..1024 and &gt;= 1281 run, 1..768 and 1025..1280</span>
+</span><span id="line-14"><span class="c1">#: fail inside ``_spec`` ("Spectrogram's last dimension must be ..."), because its</span>
+</span><span id="line-15"><span class="c1">#: reflect padding falls back to extra zero padding that changes the frame count.</span>
+</span><span id="line-16"><span class="c1">#: Shorter chunks are zero-padded to this and cropped back.</span>
+</span><span id="line-17"><span class="n">MIN_FRAMES</span> <span class="o">=</span> <span class="mi">1281</span>
+</span><span id="line-18">
+</span><span id="line-19"><span class="c1">#: Added to the mix's std before normalizing, so silence does not divide by zero.</span>
+</span><span id="line-20"><span class="n">NORM_EPS</span> <span class="o">=</span> <span class="mf">1e-8</span>
+</span><span id="line-21"><span class="c1">#: The torchaudio.pipelines bundles this adapter runs (four-stem Hybrid Demucs).</span>
+</span><span id="line-22"><span class="n">HDEMUCS_BUNDLES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"HDEMUCS_HIGH_MUSDB_PLUS"</span><span class="p">,</span> <span class="s2">"HDEMUCS_HIGH_MUSDB"</span><span class="p">)</span>
 </span><span id="line-23">
-</span><span id="line-24"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-</span><span id="line-25"><span class="k">def</span><span class="w"> </span><span class="nf">_load</span><span class="p">(</span><span class="n">bundle</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-26"><span class="w">    </span><span class="sd">"""``(model, sample_rate)`` of the torchaudio.pipelines bundle named ``bundle``."""</span>
-</span><span id="line-27">    <span class="kn">import</span><span class="w"> </span><span class="nn">torchaudio</span>
-</span><span id="line-28">
-</span><span id="line-29">    <span class="n">b</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">torchaudio</span><span class="o">.</span><span class="n">pipelines</span><span class="p">,</span> <span class="n">bundle</span><span class="p">)</span>
-</span><span id="line-30">    <span class="k">return</span> <span class="n">b</span><span class="o">.</span><span class="n">get_model</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">(),</span> <span class="n">b</span><span class="o">.</span><span class="n">sample_rate</span>
-</span><span id="line-31">
-</span><span id="line-32">
+</span><span id="line-24">
+</span><span id="line-25"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span><span id="line-26"><span class="k">def</span><span class="w"> </span><span class="nf">_load</span><span class="p">(</span><span class="n">bundle</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-27"><span class="w">    </span><span class="sd">"""``(model, sample_rate)`` of the torchaudio.pipelines bundle named ``bundle``."""</span>
+</span><span id="line-28">    <span class="k">with</span> <span class="n">tool_import</span><span class="p">(</span><span class="s2">"torchaudio_hdemucs"</span><span class="p">):</span>
+</span><span id="line-29">        <span class="kn">import</span><span class="w"> </span><span class="nn">torchaudio</span>
+</span><span id="line-30">
+</span><span id="line-31">    <span class="n">b</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">torchaudio</span><span class="o">.</span><span class="n">pipelines</span><span class="p">,</span> <span class="n">bundle</span><span class="p">)</span>
+</span><span id="line-32">    <span class="k">return</span> <span class="n">b</span><span class="o">.</span><span class="n">get_model</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">(),</span> <span class="n">b</span><span class="o">.</span><span class="n">sample_rate</span>
+</span><span id="line-33">
+</span><span id="line-34">
 <div class="viewcode-block" id="Adapter">
 <a class="viewcode-back" href="../../../../_autosummary/denote.backends.torchaudio_hdemucs.adapter.html#denote.backends.torchaudio_hdemucs.adapter.Adapter">[docs]</a>
-</span><span id="line-33"><span class="k">class</span><span class="w"> </span><span class="nc">Adapter</span><span class="p">:</span>
-</span><span id="line-34"><span class="w">    </span><span class="sd">"""Hybrid Demucs: drums, bass, other, vocals from a stereo mix."""</span>
-</span><span id="line-35">
-</span><span id="line-36">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
-</span><span id="line-37">        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span> <span class="o">=</span> <span class="n">config</span>
-</span><span id="line-38">        <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span> <span class="o">=</span> <span class="n">make_kwargs_translator</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"param_map"</span><span class="p">])</span>
-</span><span id="line-39">
+</span><span id="line-35"><span class="k">class</span><span class="w"> </span><span class="nc">Adapter</span><span class="p">:</span>
+</span><span id="line-36"><span class="w">    </span><span class="sd">"""Hybrid Demucs: drums, bass, other, vocals from a stereo mix."""</span>
+</span><span id="line-37">
+</span><span id="line-38">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span id="line-39">        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span> <span class="o">=</span> <span class="n">config</span>
+</span><span id="line-40">        <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span> <span class="o">=</span> <span class="n">make_kwargs_translator</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"param_map"</span><span class="p">])</span>
+</span><span id="line-41">
 <div class="viewcode-block" id="Adapter.separate">
 <a class="viewcode-back" href="../../../../_autosummary/denote.backends.torchaudio_hdemucs.adapter.html#denote.backends.torchaudio_hdemucs.adapter.Adapter.separate">[docs]</a>
-</span><span id="line-40">    <span class="k">def</span><span class="w"> </span><span class="nf">separate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">audio</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SeparationResult</span><span class="p">:</span>
-</span><span id="line-41"><span class="w">        </span><span class="sd">"""Separate a mix into stems.</span>
-</span><span id="line-42">
-</span><span id="line-43"><span class="sd">        Args:</span>
-</span><span id="line-44"><span class="sd">            audio: File path, numpy array or torch tensor (mono, ``(frames, channels)``</span>
-</span><span id="line-45"><span class="sd">                or ``(channels, frames)``); mono is duplicated to stereo.</span>
-</span><span id="line-46"><span class="sd">            sr: Sample rate (required if audio is an array).</span>
-</span><span id="line-47"><span class="sd">            **kwargs: Normalized parameters (see ``config.param_map``):</span>
-</span><span id="line-48"><span class="sd">                ``segment_s`` (chunk length; memory per chunk grows with it),</span>
-</span><span id="line-49"><span class="sd">                ``overlap_s`` (crossfade between chunks, 0 allowed, shorter than</span>
-</span><span id="line-50"><span class="sd">                ``segment_s``), ``device``, ``bundle`` (a torchaudio.pipelines name:</span>
-</span><span id="line-51"><span class="sd">                ``HDEMUCS_HIGH_MUSDB_PLUS`` or ``HDEMUCS_HIGH_MUSDB``), ``sources``</span>
-</span><span id="line-52"><span class="sd">                (stem names to keep, default all; the others are never stored).</span>
-</span><span id="line-53">
-</span><span id="line-54"><span class="sd">        Returns:</span>
-</span><span id="line-55"><span class="sd">            SeparationResult with ``(2, frames)`` stems at the bundle's rate (44.1 kHz).</span>
-</span><span id="line-56"><span class="sd">            The model's four stems add up to the mix up to its own error (a few %);</span>
-</span><span id="line-57"><span class="sd">            ``.vocals`` is mono.</span>
-</span><span id="line-58"><span class="sd">        """</span>
-</span><span id="line-59">        <span class="n">opts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="line-60">        <span class="n">segment_s</span><span class="p">,</span> <span class="n">overlap_s</span> <span class="o">=</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"segment_s"</span><span class="p">],</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"overlap_s"</span><span class="p">]</span>
-</span><span id="line-61">        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">overlap_s</span> <span class="o">&lt;</span> <span class="n">segment_s</span><span class="p">:</span>
-</span><span id="line-62">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-63">                <span class="sa">f</span><span class="s2">"need 0 &lt;= overlap_s &lt; segment_s; got overlap_s=</span><span class="si">{</span><span class="n">overlap_s</span><span class="si">}</span><span class="s2">, "</span>
-</span><span id="line-64">                <span class="sa">f</span><span class="s2">"segment_s=</span><span class="si">{</span><span class="n">segment_s</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-65">            <span class="p">)</span>
-</span><span id="line-66">        <span class="k">if</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"bundle"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">HDEMUCS_BUNDLES</span><span class="p">:</span>  <span class="c1"># before anything downloads</span>
-</span><span id="line-67">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-68">                <span class="sa">f</span><span class="s2">"bundle must be one of </span><span class="si">{</span><span class="n">HDEMUCS_BUNDLES</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">opts</span><span class="p">[</span><span class="s1">'bundle'</span><span class="p">]</span><span class="si">!r}</span><span class="s2">"</span>
-</span><span id="line-69">            <span class="p">)</span>
-</span><span id="line-70">        <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-</span><span id="line-71">
-</span><span id="line-72">        <span class="n">model</span><span class="p">,</span> <span class="n">model_sr</span> <span class="o">=</span> <span class="n">_load</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"bundle"</span><span class="p">],</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"device"</span><span class="p">])</span>
-</span><span id="line-73">        <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">sources</span><span class="p">)</span>
-</span><span id="line-74">        <span class="n">keep</span> <span class="o">=</span> <span class="n">names</span> <span class="k">if</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">])</span>
-</span><span id="line-75">        <span class="k">if</span> <span class="n">unknown</span> <span class="o">:=</span> <span class="nb">set</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
-</span><span id="line-76">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-77">                <span class="sa">f</span><span class="s2">"unknown sources </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">; this model has </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-78">            <span class="p">)</span>
-</span><span id="line-79">        <span class="n">idx</span> <span class="o">=</span> <span class="p">[</span><span class="n">names</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">keep</span><span class="p">]</span>
-</span><span id="line-80">
-</span><span id="line-81">        <span class="n">y</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">load_audio</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">target_sr</span><span class="o">=</span><span class="n">model_sr</span><span class="p">)</span>
-</span><span id="line-82">        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
-</span><span id="line-83">        <span class="k">del</span> <span class="n">y</span>  <span class="c1"># x - mean below is the only full-size copy of the input we keep</span>
-</span><span id="line-84">        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">x</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
-</span><span id="line-85">        <span class="n">mean</span><span class="p">,</span> <span class="n">std</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">x</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">+</span> <span class="n">NORM_EPS</span>
-</span><span id="line-86">        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">mean</span>  <span class="c1"># a copy: never normalize the caller's array in place</span>
-</span><span id="line-87">        <span class="n">x</span> <span class="o">/=</span> <span class="n">std</span>
-</span><span id="line-88">
-</span><span id="line-89">        <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">chunk</span><span class="p">):</span>  <span class="c1"># (2, m) -&gt; (len(keep), 2, m)</span>
-</span><span id="line-90">            <span class="n">m</span> <span class="o">=</span> <span class="n">chunk</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-</span><span id="line-91">            <span class="k">if</span> <span class="n">m</span> <span class="o">&lt;</span> <span class="n">MIN_FRAMES</span><span class="p">:</span>
-</span><span id="line-92">                <span class="n">chunk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pad</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">MIN_FRAMES</span> <span class="o">-</span> <span class="n">m</span><span class="p">)))</span>
-</span><span id="line-93">            <span class="n">t</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">chunk</span><span class="p">))[</span><span class="kc">None</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"device"</span><span class="p">])</span>
-</span><span id="line-94">            <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
-</span><span id="line-95">                <span class="n">est</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">t</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="n">idx</span><span class="p">]</span>
-</span><span id="line-96">            <span class="k">return</span> <span class="n">est</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="n">m</span><span class="p">]</span>
-</span><span id="line-97">
-</span><span id="line-98">        <span class="n">seg</span><span class="p">,</span> <span class="n">ov</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">segment_s</span> <span class="o">*</span> <span class="n">model_sr</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">overlap_s</span> <span class="o">*</span> <span class="n">model_sr</span><span class="p">)</span>
-</span><span id="line-99">        <span class="n">stems</span> <span class="o">=</span> <span class="n">chunked_apply</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">segment</span><span class="o">=</span><span class="n">seg</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="n">ov</span><span class="p">)</span>
-</span><span id="line-100">        <span class="n">stems</span> <span class="o">*=</span> <span class="n">std</span>  <span class="c1"># in place: the output is the only full-size array kept</span>
-</span><span id="line-101">        <span class="n">stems</span> <span class="o">+=</span> <span class="n">mean</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>  <span class="c1"># each stem's share of the mix's mean</span>
-</span><span id="line-102">        <span class="k">return</span> <span class="n">SeparationResult</span><span class="p">(</span>
-</span><span id="line-103">            <span class="n">stems</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="n">stems</span><span class="p">)),</span>
-</span><span id="line-104">            <span class="n">sr</span><span class="o">=</span><span class="n">model_sr</span><span class="p">,</span>
-</span><span id="line-105">            <span class="n">backend</span><span class="o">=</span><span class="s2">"torchaudio_hdemucs"</span><span class="p">,</span>
-</span><span id="line-106">        <span class="p">)</span></div>
+</span><span id="line-42">    <span class="k">def</span><span class="w"> </span><span class="nf">separate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">audio</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SeparationResult</span><span class="p">:</span>
+</span><span id="line-43"><span class="w">        </span><span class="sd">"""Separate a mix into stems.</span>
+</span><span id="line-44">
+</span><span id="line-45"><span class="sd">        Args:</span>
+</span><span id="line-46"><span class="sd">            audio: File path, numpy array or torch tensor (mono, ``(frames, channels)``</span>
+</span><span id="line-47"><span class="sd">                or ``(channels, frames)``); mono is duplicated to stereo.</span>
+</span><span id="line-48"><span class="sd">            sr: Sample rate (required if audio is an array).</span>
+</span><span id="line-49"><span class="sd">            **kwargs: Normalized parameters (see ``config.param_map``):</span>
+</span><span id="line-50"><span class="sd">                ``segment_s`` (chunk length; memory per chunk grows with it),</span>
+</span><span id="line-51"><span class="sd">                ``overlap_s`` (crossfade between chunks, 0 allowed, shorter than</span>
+</span><span id="line-52"><span class="sd">                ``segment_s``), ``device``, ``bundle`` (a torchaudio.pipelines name:</span>
+</span><span id="line-53"><span class="sd">                ``HDEMUCS_HIGH_MUSDB_PLUS`` or ``HDEMUCS_HIGH_MUSDB``), ``sources``</span>
+</span><span id="line-54"><span class="sd">                (stem names to keep, default all; the others are never stored).</span>
+</span><span id="line-55">
+</span><span id="line-56"><span class="sd">        Returns:</span>
+</span><span id="line-57"><span class="sd">            SeparationResult with ``(2, frames)`` stems at the bundle's rate (44.1 kHz).</span>
+</span><span id="line-58"><span class="sd">            The model's four stems add up to the mix up to its own error (a few %);</span>
+</span><span id="line-59"><span class="sd">            ``.vocals`` is mono.</span>
+</span><span id="line-60"><span class="sd">        """</span>
+</span><span id="line-61">        <span class="n">opts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="line-62">        <span class="n">segment_s</span><span class="p">,</span> <span class="n">overlap_s</span> <span class="o">=</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"segment_s"</span><span class="p">],</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"overlap_s"</span><span class="p">]</span>
+</span><span id="line-63">        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">overlap_s</span> <span class="o">&lt;</span> <span class="n">segment_s</span><span class="p">:</span>
+</span><span id="line-64">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-65">                <span class="sa">f</span><span class="s2">"need 0 &lt;= overlap_s &lt; segment_s; got overlap_s=</span><span class="si">{</span><span class="n">overlap_s</span><span class="si">}</span><span class="s2">, "</span>
+</span><span id="line-66">                <span class="sa">f</span><span class="s2">"segment_s=</span><span class="si">{</span><span class="n">segment_s</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-67">            <span class="p">)</span>
+</span><span id="line-68">        <span class="k">if</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"bundle"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">HDEMUCS_BUNDLES</span><span class="p">:</span>  <span class="c1"># before anything downloads</span>
+</span><span id="line-69">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-70">                <span class="sa">f</span><span class="s2">"bundle must be one of </span><span class="si">{</span><span class="n">HDEMUCS_BUNDLES</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">opts</span><span class="p">[</span><span class="s1">'bundle'</span><span class="p">]</span><span class="si">!r}</span><span class="s2">"</span>
+</span><span id="line-71">            <span class="p">)</span>
+</span><span id="line-72">        <span class="k">with</span> <span class="n">tool_import</span><span class="p">(</span><span class="s2">"torchaudio_hdemucs"</span><span class="p">):</span>
+</span><span id="line-73">            <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+</span><span id="line-74">
+</span><span id="line-75">        <span class="n">model</span><span class="p">,</span> <span class="n">model_sr</span> <span class="o">=</span> <span class="n">_load</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"bundle"</span><span class="p">],</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"device"</span><span class="p">])</span>
+</span><span id="line-76">        <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">sources</span><span class="p">)</span>
+</span><span id="line-77">        <span class="n">keep</span> <span class="o">=</span> <span class="n">names</span> <span class="k">if</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">])</span>
+</span><span id="line-78">        <span class="k">if</span> <span class="n">unknown</span> <span class="o">:=</span> <span class="nb">set</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
+</span><span id="line-79">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-80">                <span class="sa">f</span><span class="s2">"unknown sources </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">; this model has </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-81">            <span class="p">)</span>
+</span><span id="line-82">        <span class="n">idx</span> <span class="o">=</span> <span class="p">[</span><span class="n">names</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">keep</span><span class="p">]</span>
+</span><span id="line-83">
+</span><span id="line-84">        <span class="n">y</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">load_audio</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">target_sr</span><span class="o">=</span><span class="n">model_sr</span><span class="p">)</span>
+</span><span id="line-85">        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
+</span><span id="line-86">        <span class="k">del</span> <span class="n">y</span>  <span class="c1"># x - mean below is the only full-size copy of the input we keep</span>
+</span><span id="line-87">        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">x</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+</span><span id="line-88">        <span class="n">mean</span><span class="p">,</span> <span class="n">std</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">x</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">+</span> <span class="n">NORM_EPS</span>
+</span><span id="line-89">        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">mean</span>  <span class="c1"># a copy: never normalize the caller's array in place</span>
+</span><span id="line-90">        <span class="n">x</span> <span class="o">/=</span> <span class="n">std</span>
+</span><span id="line-91">
+</span><span id="line-92">        <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">chunk</span><span class="p">):</span>  <span class="c1"># (2, m) -&gt; (len(keep), 2, m)</span>
+</span><span id="line-93">            <span class="n">m</span> <span class="o">=</span> <span class="n">chunk</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</span><span id="line-94">            <span class="k">if</span> <span class="n">m</span> <span class="o">&lt;</span> <span class="n">MIN_FRAMES</span><span class="p">:</span>
+</span><span id="line-95">                <span class="n">chunk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pad</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">MIN_FRAMES</span> <span class="o">-</span> <span class="n">m</span><span class="p">)))</span>
+</span><span id="line-96">            <span class="n">t</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">chunk</span><span class="p">))[</span><span class="kc">None</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="s2">"device"</span><span class="p">])</span>
+</span><span id="line-97">            <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+</span><span id="line-98">                <span class="n">est</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">t</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="n">idx</span><span class="p">]</span>
+</span><span id="line-99">            <span class="k">return</span> <span class="n">est</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="n">m</span><span class="p">]</span>
+</span><span id="line-100">
+</span><span id="line-101">        <span class="n">seg</span><span class="p">,</span> <span class="n">ov</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">segment_s</span> <span class="o">*</span> <span class="n">model_sr</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">overlap_s</span> <span class="o">*</span> <span class="n">model_sr</span><span class="p">)</span>
+</span><span id="line-102">        <span class="n">stems</span> <span class="o">=</span> <span class="n">chunked_apply</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">segment</span><span class="o">=</span><span class="n">seg</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="n">ov</span><span class="p">)</span>
+</span><span id="line-103">        <span class="n">stems</span> <span class="o">*=</span> <span class="n">std</span>  <span class="c1"># in place: the output is the only full-size array kept</span>
+</span><span id="line-104">        <span class="n">stems</span> <span class="o">+=</span> <span class="n">mean</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>  <span class="c1"># each stem's share of the mix's mean</span>
+</span><span id="line-105">        <span class="k">return</span> <span class="n">SeparationResult</span><span class="p">(</span>
+</span><span id="line-106">            <span class="n">stems</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="n">stems</span><span class="p">)),</span>
+</span><span id="line-107">            <span class="n">sr</span><span class="o">=</span><span class="n">model_sr</span><span class="p">,</span>
+</span><span id="line-108">            <span class="n">backend</span><span class="o">=</span><span class="s2">"torchaudio_hdemucs"</span><span class="p">,</span>
+</span><span id="line-109">        <span class="p">)</span></div>
 </div>
 
 </span></code></pre></div>

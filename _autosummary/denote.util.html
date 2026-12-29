@@ -145,25 +145,28 @@ that take bounded lengths (<code class="docutils literal notranslate"><span clas
 <p class="rubric">Functions</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#denote.util.channels_first" title="denote.util.channels_first"><code class="xref py py-obj docutils literal notranslate"><span class="pre">channels_first</span></code></a>(y)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#denote.util.audio_file" title="denote.util.audio_file"><code class="xref py py-obj docutils literal notranslate"><span class="pre">audio_file</span></code></a>(audio, *[, sr])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">audio</span></code> as a file path while the block runs.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#denote.util.channels_first" title="denote.util.channels_first"><code class="xref py py-obj docutils literal notranslate"><span class="pre">channels_first</span></code></a>(y)</p></td>
 <td><p>A multichannel array as <code class="docutils literal notranslate"><span class="pre">(channels,</span> <span class="pre">frames)</span></code>, whichever way it came.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#denote.util.chunk_bounds" title="denote.util.chunk_bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chunk_bounds</span></code></a>(n, *, segment, overlap)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#denote.util.chunk_bounds" title="denote.util.chunk_bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chunk_bounds</span></code></a>(n, *, segment, overlap)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> of the chunks that cover <code class="docutils literal notranslate"><span class="pre">n</span></code> frames, <code class="docutils literal notranslate"><span class="pre">segment</span></code> long and overlapping by at least <code class="docutils literal notranslate"><span class="pre">overlap</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#denote.util.chunked_apply" title="denote.util.chunked_apply"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chunked_apply</span></code></a>(fn, x, *, segment, overlap)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#denote.util.chunked_apply" title="denote.util.chunked_apply"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chunked_apply</span></code></a>(fn, x, *, segment, overlap)</p></td>
 <td><p>Apply <code class="docutils literal notranslate"><span class="pre">fn</span></code> to overlapping chunks of <code class="docutils literal notranslate"><span class="pre">x</span></code> along its last axis and overlap-add the results, so <code class="docutils literal notranslate"><span class="pre">fn</span></code> only ever sees <code class="docutils literal notranslate"><span class="pre">segment</span></code> frames at a time.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#denote.util.cqt_chroma" title="denote.util.cqt_chroma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cqt_chroma</span></code></a>(y, sr, *[, hop_length])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#denote.util.cqt_chroma" title="denote.util.cqt_chroma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cqt_chroma</span></code></a>(y, sr, *[, hop_length])</p></td>
 <td><p>Constant-Q chroma <code class="docutils literal notranslate"><span class="pre">(12,</span> <span class="pre">frames)</span></code> of a mono signal, as librosa returns it.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#denote.util.ensure_file_path" title="denote.util.ensure_file_path"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_file_path</span></code></a>(audio, *[, sr])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#denote.util.ensure_file_path" title="denote.util.ensure_file_path"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_file_path</span></code></a>(audio, *[, sr])</p></td>
 <td><p>Ensure audio is available as a file path.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#denote.util.load_audio" title="denote.util.load_audio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_audio</span></code></a>(audio, *[, sr, mono, target_sr])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#denote.util.load_audio" title="denote.util.load_audio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_audio</span></code></a>(audio, *[, sr, mono, target_sr])</p></td>
 <td><p>Load audio from a file path or validate an existing array.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#denote.util.peak_normalize" title="denote.util.peak_normalize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">peak_normalize</span></code></a>(y, *[, peak])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#denote.util.peak_normalize" title="denote.util.peak_normalize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">peak_normalize</span></code></a>(y, *[, peak])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">y</span></code> scaled so its largest absolute sample is <code class="docutils literal notranslate"><span class="pre">peak</span></code> (a new float32 array).</p></td>
 </tr>
 </tbody>
@@ -179,6 +182,18 @@ every chroma path in denote (align, compare, get_key) loads at this rate.</p>
 <dt class="sig sig-object py" id="denote.util.DFLT_CHROMA_HOP">
 <span class="sig-prename descclassname"><span class="pre">denote.util.</span></span><span class="sig-name descname"><span class="pre">DFLT_CHROMA_HOP</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">512</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#denote.util.DFLT_CHROMA_HOP" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#denote.util.DFLT_CHROMA_HOP'">¶</a></dt>
 <dd><p>Hop between chroma frames, in samples (librosa’s default).</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="denote.util.audio_file">
+<span class="sig-prename descclassname"><span class="pre">denote.util.</span></span><span class="sig-name descname"><span class="pre">audio_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">audio</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/denote/util.html#audio_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#denote.util.audio_file" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#denote.util.audio_file'">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">audio</span></code> as a file path while the block runs.</p>
+<p>A path is given back as it is (and never deleted); an array is written to a temporary
+WAV file, deleted at the end.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterator" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterator</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>]</span></p>
+</dd>
+</dl>
 </dd></dl>
 <dl class="py function">
 <dt class="sig sig-object py" id="denote.util.channels_first">
@@ -266,7 +281,8 @@ below about 8.2 kHz librosa refuses the transform.</p>
 <span class="sig-prename descclassname"><span class="pre">denote.util.</span></span><span class="sig-name descname"><span class="pre">ensure_file_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">audio</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/denote/util.html#ensure_file_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#denote.util.ensure_file_path" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#denote.util.ensure_file_path'">¶</a></dt>
 <dd><p>Ensure audio is available as a file path.</p>
 <p>If audio is already a path, return it as a string.
-If it’s an array, write to a temporary WAV file and return the path.</p>
+If it’s an array, write to a temporary WAV file and return the path; the file is the
+caller’s to delete (<code class="docutils literal notranslate"><span class="pre">audio_file</span></code> does it).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
@@ -319,6 +335,7 @@ returned unscaled (as a copy): there is nothing to normalise.</p>
 <ul>
 <li><a :data-current="activeSection === '#denote.util.DFLT_AUDIO_SR'" class="reference internal" href="#denote.util.DFLT_AUDIO_SR"><code class="docutils literal notranslate"><span class="pre">DFLT_AUDIO_SR</span></code></a></li>
 <li><a :data-current="activeSection === '#denote.util.DFLT_CHROMA_HOP'" class="reference internal" href="#denote.util.DFLT_CHROMA_HOP"><code class="docutils literal notranslate"><span class="pre">DFLT_CHROMA_HOP</span></code></a></li>
+<li><a :data-current="activeSection === '#denote.util.audio_file'" class="reference internal" href="#denote.util.audio_file"><code class="docutils literal notranslate"><span class="pre">audio_file()</span></code></a></li>
 <li><a :data-current="activeSection === '#denote.util.channels_first'" class="reference internal" href="#denote.util.channels_first"><code class="docutils literal notranslate"><span class="pre">channels_first()</span></code></a></li>
 <li><a :data-current="activeSection === '#denote.util.chunk_bounds'" class="reference internal" href="#denote.util.chunk_bounds"><code class="docutils literal notranslate"><span class="pre">chunk_bounds()</span></code></a></li>
 <li><a :data-current="activeSection === '#denote.util.chunked_apply'" class="reference internal" href="#denote.util.chunked_apply"><code class="docutils literal notranslate"><span class="pre">chunked_apply()</span></code></a></li>

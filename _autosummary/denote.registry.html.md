@@ -4,13 +4,14 @@ Backend discovery, registration, and lazy loading.
 
 ### Functions
 
-| [`clear_registry`](#denote.registry.clear_registry)()                          | Clear all registered backends.                                      |
-|--------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
-| [`get_backend`](#denote.registry.get_backend)(name)                         | Get a backend's config and lazily-loaded adapter.                   |
-| [`get_config`](#denote.registry.get_config)(name)                          | Get a backend's config without loading its adapter.                 |
-| [`get_default_backend`](#denote.registry.get_default_backend)(task)                 | Return the name of the backend that runs `task` when none is named. |
-| [`list_backends`](#denote.registry.list_backends)([task])                     | List registered backends, optionally filtered by task.              |
-| [`register_backend`](#denote.registry.register_backend)(name, config[, adapter]) | Register a backend (for third-party plugins).                       |
+| [`clear_registry`](#denote.registry.clear_registry)()                          | Clear all registered backends.                                              |
+|--------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| [`get_backend`](#denote.registry.get_backend)(name)                         | Get a backend's config and lazily-loaded adapter.                           |
+| [`get_config`](#denote.registry.get_config)(name)                          | Get a backend's config without loading its adapter.                         |
+| [`get_default_backend`](#denote.registry.get_default_backend)(task)                 | Return the name of the backend that runs `task` when none is named.         |
+| [`list_backends`](#denote.registry.list_backends)([task])                     | List registered backends, optionally filtered by task.                      |
+| [`register_backend`](#denote.registry.register_backend)(name, config[, adapter]) | Register a backend (for third-party plugins).                               |
+| [`tool_import`](#denote.registry.tool_import)(name, \*[, pip_install])      | Around the import of backend `name`'s tool: a failure says what to install. |
 
 ### denote.registry.clear_registry()
 
@@ -69,3 +70,12 @@ Register a backend (for third-party plugins).
     lazily from the module path if available.
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `commercial_use` is not a known value.
+
+### denote.registry.tool_import(name, `*`, pip_install=None)
+
+Around the import of backend `name`’s tool: a failure says what to install.
+
+That is `pip_install`, by default the config’s: requirements with spaces between them.
+
+Adapters import their tool only when they run, so each does it inside this. The error
+keeps its kind (`ModuleNotFoundError` when the module is not there) and its `name`.

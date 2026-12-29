@@ -11,8 +11,9 @@ that take bounded lengths (`chunked_apply`).
 
 ### Functions
 
-| [`channels_first`](#denote.util.channels_first)(y)                            | A multichannel array as `(channels, frames)`, whichever way it came.                                                                        |
+| [`audio_file`](#denote.util.audio_file)(audio, \*[, sr])                  | `audio` as a file path while the block runs.                                                                                                |
 |-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| [`channels_first`](#denote.util.channels_first)(y)                            | A multichannel array as `(channels, frames)`, whichever way it came.                                                                        |
 | [`chunk_bounds`](#denote.util.chunk_bounds)(n, \*, segment, overlap)        | `(start, end)` of the chunks that cover `n` frames, `segment` long and overlapping by at least `overlap`.                                   |
 | [`chunked_apply`](#denote.util.chunked_apply)(fn, x, \*, segment, overlap)   | Apply `fn` to overlapping chunks of `x` along its last axis and overlap-add the results, so `fn` only ever sees `segment` frames at a time. |
 | [`cqt_chroma`](#denote.util.cqt_chroma)(y, sr, \*[, hop_length])          | Constant-Q chroma `(12, frames)` of a mono signal, as librosa returns it.                                                                   |
@@ -29,6 +30,16 @@ every chroma path in denote (align, compare, get_key) loads at this rate.
 ### denote.util.DFLT_CHROMA_HOP *= 512*
 
 Hop between chroma frames, in samples (librosa’s default).
+
+### denote.util.audio_file(audio, `*`, sr=None)
+
+`audio` as a file path while the block runs.
+
+A path is given back as it is (and never deleted); an array is written to a temporary
+WAV file, deleted at the end.
+
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 ### denote.util.channels_first(y)
 
@@ -106,7 +117,8 @@ below about 8.2 kHz librosa refuses the transform.
 Ensure audio is available as a file path.
 
 If audio is already a path, return it as a string.
-If it’s an array, write to a temporary WAV file and return the path.
+If it’s an array, write to a temporary WAV file and return the path; the file is the
+caller’s to delete (`audio_file` does it).
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)

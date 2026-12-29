@@ -185,73 +185,80 @@
 </span><span id="line-5"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 </span><span id="line-6">
 </span><span id="line-7"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeatResult</span>
-</span><span id="line-8"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_audio</span>
-</span><span id="line-9"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.translation</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_kwargs_translator</span>
-</span><span id="line-10">
-</span><span id="line-11"><span class="c1">#: The rate Beat This! computes its spectrogram at; audio is resampled to it here.</span>
-</span><span id="line-12"><span class="n">BEAT_THIS_SR</span> <span class="o">=</span> <span class="mi">22050</span>
-</span><span id="line-13">
-</span><span id="line-14">
-</span><span id="line-15"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-</span><span id="line-16"><span class="k">def</span><span class="w"> </span><span class="nf">_load</span><span class="p">(</span><span class="n">checkpoint_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dbn</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">float16</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
-</span><span id="line-17"><span class="w">    </span><span class="sd">"""A ``beat_this.inference.Audio2Beats``: ``(signal, sr) -&gt; (beats, downbeats)``."""</span>
-</span><span id="line-18">    <span class="kn">from</span><span class="w"> </span><span class="nn">beat_this.inference</span><span class="w"> </span><span class="kn">import</span> <span class="n">Audio2Beats</span>
-</span><span id="line-19">
-</span><span id="line-20">    <span class="k">return</span> <span class="n">Audio2Beats</span><span class="p">(</span>
-</span><span id="line-21">        <span class="n">checkpoint_path</span><span class="o">=</span><span class="n">checkpoint_path</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="n">dbn</span><span class="o">=</span><span class="n">dbn</span><span class="p">,</span> <span class="n">float16</span><span class="o">=</span><span class="n">float16</span>
-</span><span id="line-22">    <span class="p">)</span>
-</span><span id="line-23">
-</span><span id="line-24">
-<div class="viewcode-block" id="tempo_from_beats">
-<a class="viewcode-back" href="../../../../_autosummary/denote.backends.beat_this.adapter.html#denote.backends.beat_this.adapter.tempo_from_beats">[docs]</a>
-</span><span id="line-25"><span class="k">def</span><span class="w"> </span><span class="nf">tempo_from_beats</span><span class="p">(</span><span class="n">beats</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-26"><span class="w">    </span><span class="sd">"""BPM from the median inter-beat interval, or ``None`` with fewer than 2 beats."""</span>
-</span><span id="line-27">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">beats</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-</span><span id="line-28">        <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-29">    <span class="k">return</span> <span class="mf">60.0</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">beats</span><span class="p">)))</span></div>
-
+</span><span id="line-8"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">tool_import</span>
+</span><span id="line-9"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_audio</span>
+</span><span id="line-10"><span class="kn">from</span><span class="w"> </span><span class="nn">denote.translation</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_kwargs_translator</span>
+</span><span id="line-11">
+</span><span id="line-12"><span class="c1">#: The rate Beat This! computes its spectrogram at; audio is resampled to it here.</span>
+</span><span id="line-13"><span class="n">BEAT_THIS_SR</span> <span class="o">=</span> <span class="mi">22050</span>
+</span><span id="line-14"><span class="c1">#: What ``dbn=True`` needs. PyPI's madmom takes no Python that denote runs on.</span>
+</span><span id="line-15"><span class="n">MADMOM_PIP_INSTALL</span> <span class="o">=</span> <span class="s2">"git+https://github.com/CPJKU/madmom.git"</span>
+</span><span id="line-16">
+</span><span id="line-17">
+</span><span id="line-18"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span><span id="line-19"><span class="k">def</span><span class="w"> </span><span class="nf">_load</span><span class="p">(</span><span class="n">checkpoint_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dbn</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">float16</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
+</span><span id="line-20"><span class="w">    </span><span class="sd">"""A ``beat_this.inference.Audio2Beats``: ``(signal, sr) -&gt; (beats, downbeats)``."""</span>
+</span><span id="line-21">    <span class="k">with</span> <span class="n">tool_import</span><span class="p">(</span><span class="s2">"beat_this"</span><span class="p">):</span>
+</span><span id="line-22">        <span class="kn">from</span><span class="w"> </span><span class="nn">beat_this.inference</span><span class="w"> </span><span class="kn">import</span> <span class="n">Audio2Beats</span>
+</span><span id="line-23">    <span class="k">if</span> <span class="n">dbn</span><span class="p">:</span>  <span class="c1"># beat_this imports it for this option only</span>
+</span><span id="line-24">        <span class="k">with</span> <span class="n">tool_import</span><span class="p">(</span><span class="s2">"beat_this"</span><span class="p">,</span> <span class="n">pip_install</span><span class="o">=</span><span class="n">MADMOM_PIP_INSTALL</span><span class="p">):</span>
+</span><span id="line-25">            <span class="kn">import</span><span class="w"> </span><span class="nn">madmom</span>  <span class="c1"># noqa: F401</span>
+</span><span id="line-26">
+</span><span id="line-27">    <span class="k">return</span> <span class="n">Audio2Beats</span><span class="p">(</span>
+</span><span id="line-28">        <span class="n">checkpoint_path</span><span class="o">=</span><span class="n">checkpoint_path</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="n">dbn</span><span class="o">=</span><span class="n">dbn</span><span class="p">,</span> <span class="n">float16</span><span class="o">=</span><span class="n">float16</span>
+</span><span id="line-29">    <span class="p">)</span>
 </span><span id="line-30">
 </span><span id="line-31">
+<div class="viewcode-block" id="tempo_from_beats">
+<a class="viewcode-back" href="../../../../_autosummary/denote.backends.beat_this.adapter.html#denote.backends.beat_this.adapter.tempo_from_beats">[docs]</a>
+</span><span id="line-32"><span class="k">def</span><span class="w"> </span><span class="nf">tempo_from_beats</span><span class="p">(</span><span class="n">beats</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-33"><span class="w">    </span><span class="sd">"""BPM from the median inter-beat interval, or ``None`` with fewer than 2 beats."""</span>
+</span><span id="line-34">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">beats</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+</span><span id="line-35">        <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-36">    <span class="k">return</span> <span class="mf">60.0</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">beats</span><span class="p">)))</span></div>
+
+</span><span id="line-37">
+</span><span id="line-38">
 <div class="viewcode-block" id="Adapter">
 <a class="viewcode-back" href="../../../../_autosummary/denote.backends.beat_this.adapter.html#denote.backends.beat_this.adapter.Adapter">[docs]</a>
-</span><span id="line-32"><span class="k">class</span><span class="w"> </span><span class="nc">Adapter</span><span class="p">:</span>
-</span><span id="line-33"><span class="w">    </span><span class="sd">"""Beat This! adapter: beats and downbeats in seconds."""</span>
-</span><span id="line-34">
-</span><span id="line-35">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
-</span><span id="line-36">        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span> <span class="o">=</span> <span class="n">config</span>
-</span><span id="line-37">        <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span> <span class="o">=</span> <span class="n">make_kwargs_translator</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"param_map"</span><span class="p">])</span>
-</span><span id="line-38">
+</span><span id="line-39"><span class="k">class</span><span class="w"> </span><span class="nc">Adapter</span><span class="p">:</span>
+</span><span id="line-40"><span class="w">    </span><span class="sd">"""Beat This! adapter: beats and downbeats in seconds."""</span>
+</span><span id="line-41">
+</span><span id="line-42">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span id="line-43">        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span> <span class="o">=</span> <span class="n">config</span>
+</span><span id="line-44">        <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span> <span class="o">=</span> <span class="n">make_kwargs_translator</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"param_map"</span><span class="p">])</span>
+</span><span id="line-45">
 <div class="viewcode-block" id="Adapter.get_beats">
 <a class="viewcode-back" href="../../../../_autosummary/denote.backends.beat_this.adapter.html#denote.backends.beat_this.adapter.Adapter.get_beats">[docs]</a>
-</span><span id="line-39">    <span class="k">def</span><span class="w"> </span><span class="nf">get_beats</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">audio</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-</span><span id="line-40"><span class="w">        </span><span class="sd">"""Track beats and downbeats with Beat This!.</span>
-</span><span id="line-41">
-</span><span id="line-42"><span class="sd">        Args:</span>
-</span><span id="line-43"><span class="sd">            audio: File path, numpy array or torch tensor.</span>
-</span><span id="line-44"><span class="sd">            sr: Sample rate (required if audio is an array).</span>
-</span><span id="line-45"><span class="sd">            **kwargs: Normalized parameters: ``model`` (checkpoint name, path or</span>
-</span><span id="line-46"><span class="sd">                URL; default 'final0'), ``device``, ``dbn`` (madmom DBN</span>
-</span><span id="line-47"><span class="sd">                post-processing), ``float16``.</span>
+</span><span id="line-46">    <span class="k">def</span><span class="w"> </span><span class="nf">get_beats</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">audio</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+</span><span id="line-47"><span class="w">        </span><span class="sd">"""Track beats and downbeats with Beat This!.</span>
 </span><span id="line-48">
-</span><span id="line-49"><span class="sd">        Returns:</span>
-</span><span id="line-50"><span class="sd">            BeatResult with .beats, .downbeats (seconds) and .tempo (BPM from the</span>
-</span><span id="line-51"><span class="sd">            median inter-beat interval; None with fewer than two beats).</span>
-</span><span id="line-52"><span class="sd">        """</span>
-</span><span id="line-53">        <span class="n">y</span><span class="p">,</span> <span class="n">actual_sr</span> <span class="o">=</span> <span class="n">load_audio</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">target_sr</span><span class="o">=</span><span class="n">BEAT_THIS_SR</span><span class="p">)</span>
-</span><span id="line-54">        <span class="n">opts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="line-55">        <span class="n">tracker</span> <span class="o">=</span> <span class="n">_load</span><span class="p">(</span>
-</span><span id="line-56">            <span class="n">opts</span><span class="p">[</span><span class="s2">"checkpoint_path"</span><span class="p">],</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"device"</span><span class="p">],</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"dbn"</span><span class="p">],</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"float16"</span><span class="p">]</span>
-</span><span id="line-57">        <span class="p">)</span>
-</span><span id="line-58">        <span class="n">beats</span><span class="p">,</span> <span class="n">downbeats</span> <span class="o">=</span> <span class="n">tracker</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="n">actual_sr</span><span class="p">)</span>
-</span><span id="line-59">        <span class="n">beats</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">beats</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-</span><span id="line-60">        <span class="n">downbeats</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">downbeats</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-</span><span id="line-61">        <span class="k">return</span> <span class="n">BeatResult</span><span class="p">(</span>
-</span><span id="line-62">            <span class="n">beats</span><span class="o">=</span><span class="n">beats</span><span class="p">,</span>
-</span><span id="line-63">            <span class="n">downbeats</span><span class="o">=</span><span class="n">downbeats</span><span class="p">,</span>
-</span><span id="line-64">            <span class="n">tempo</span><span class="o">=</span><span class="n">tempo_from_beats</span><span class="p">(</span><span class="n">beats</span><span class="p">),</span>
-</span><span id="line-65">            <span class="n">raw</span><span class="o">=</span><span class="p">{</span><span class="s2">"beats"</span><span class="p">:</span> <span class="n">beats</span><span class="p">,</span> <span class="s2">"downbeats"</span><span class="p">:</span> <span class="n">downbeats</span><span class="p">,</span> <span class="s2">"options"</span><span class="p">:</span> <span class="n">opts</span><span class="p">},</span>
-</span><span id="line-66">            <span class="n">backend</span><span class="o">=</span><span class="s2">"beat_this"</span><span class="p">,</span>
-</span><span id="line-67">        <span class="p">)</span></div>
+</span><span id="line-49"><span class="sd">        Args:</span>
+</span><span id="line-50"><span class="sd">            audio: File path, numpy array or torch tensor.</span>
+</span><span id="line-51"><span class="sd">            sr: Sample rate (required if audio is an array).</span>
+</span><span id="line-52"><span class="sd">            **kwargs: Normalized parameters: ``model`` (checkpoint name, path or</span>
+</span><span id="line-53"><span class="sd">                URL; default 'final0'), ``device``, ``dbn`` (madmom DBN</span>
+</span><span id="line-54"><span class="sd">                post-processing), ``float16``.</span>
+</span><span id="line-55">
+</span><span id="line-56"><span class="sd">        Returns:</span>
+</span><span id="line-57"><span class="sd">            BeatResult with .beats, .downbeats (seconds) and .tempo (BPM from the</span>
+</span><span id="line-58"><span class="sd">            median inter-beat interval; None with fewer than two beats).</span>
+</span><span id="line-59"><span class="sd">        """</span>
+</span><span id="line-60">        <span class="n">y</span><span class="p">,</span> <span class="n">actual_sr</span> <span class="o">=</span> <span class="n">load_audio</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">target_sr</span><span class="o">=</span><span class="n">BEAT_THIS_SR</span><span class="p">)</span>
+</span><span id="line-61">        <span class="n">opts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_translate</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="line-62">        <span class="n">tracker</span> <span class="o">=</span> <span class="n">_load</span><span class="p">(</span>
+</span><span id="line-63">            <span class="n">opts</span><span class="p">[</span><span class="s2">"checkpoint_path"</span><span class="p">],</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"device"</span><span class="p">],</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"dbn"</span><span class="p">],</span> <span class="n">opts</span><span class="p">[</span><span class="s2">"float16"</span><span class="p">]</span>
+</span><span id="line-64">        <span class="p">)</span>
+</span><span id="line-65">        <span class="n">beats</span><span class="p">,</span> <span class="n">downbeats</span> <span class="o">=</span> <span class="n">tracker</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="n">actual_sr</span><span class="p">)</span>
+</span><span id="line-66">        <span class="n">beats</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">beats</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span id="line-67">        <span class="n">downbeats</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">downbeats</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span id="line-68">        <span class="k">return</span> <span class="n">BeatResult</span><span class="p">(</span>
+</span><span id="line-69">            <span class="n">beats</span><span class="o">=</span><span class="n">beats</span><span class="p">,</span>
+</span><span id="line-70">            <span class="n">downbeats</span><span class="o">=</span><span class="n">downbeats</span><span class="p">,</span>
+</span><span id="line-71">            <span class="n">tempo</span><span class="o">=</span><span class="n">tempo_from_beats</span><span class="p">(</span><span class="n">beats</span><span class="p">),</span>
+</span><span id="line-72">            <span class="n">raw</span><span class="o">=</span><span class="p">{</span><span class="s2">"beats"</span><span class="p">:</span> <span class="n">beats</span><span class="p">,</span> <span class="s2">"downbeats"</span><span class="p">:</span> <span class="n">downbeats</span><span class="p">,</span> <span class="s2">"options"</span><span class="p">:</span> <span class="n">opts</span><span class="p">},</span>
+</span><span id="line-73">            <span class="n">backend</span><span class="o">=</span><span class="s2">"beat_this"</span><span class="p">,</span>
+</span><span id="line-74">        <span class="p">)</span></div>
 </div>
 
 </span></code></pre></div>

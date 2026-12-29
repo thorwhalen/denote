@@ -1,4 +1,4 @@
-> built 2026-12-29 20:16 UTC from 0ac0b8f (main) · denote 0.0.21. Details: build_info.json
+> built 2026-12-29 20:19 UTC from 2c4aced (main) · denote 0.0.21. Details: build_info.json
 
 # index.html.md
 
@@ -786,8 +786,9 @@ Adapter for Beat This! — transformer beat and downbeat tracking.
 
 ### Module Attributes
 
-| [`BEAT_THIS_SR`](_autosummary/denote.backends.beat_this.adapter.html.md#denote.backends.beat_this.adapter.BEAT_THIS_SR)   | The rate Beat This! computes its spectrogram at; audio is resampled to it here.   |
-|-----------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| [`BEAT_THIS_SR`](_autosummary/denote.backends.beat_this.adapter.html.md#denote.backends.beat_this.adapter.BEAT_THIS_SR)       | The rate Beat This! computes its spectrogram at; audio is resampled to it here.   |
+|---------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| [`MADMOM_PIP_INSTALL`](_autosummary/denote.backends.beat_this.adapter.html.md#denote.backends.beat_this.adapter.MADMOM_PIP_INSTALL) | What `dbn=True` needs.                                                            |
 
 ### Functions
 
@@ -822,6 +823,10 @@ Track beats and downbeats with Beat This!.
 ### denote.backends.beat_this.adapter.BEAT_THIS_SR *= 22050*
 
 The rate Beat This! computes its spectrogram at; audio is resampled to it here.
+
+### denote.backends.beat_this.adapter.MADMOM_PIP_INSTALL *= 'git+https://github.com/CPJKU/madmom.git'*
+
+What `dbn=True` needs. PyPI’s madmom takes no Python that denote runs on.
 
 ### denote.backends.beat_this.adapter.tempo_from_beats(beats)
 
@@ -2594,13 +2599,14 @@ Backend discovery, registration, and lazy loading.
 
 ### Functions
 
-| [`clear_registry`](_autosummary/denote.registry.html.md#denote.registry.clear_registry)()                          | Clear all registered backends.                                      |
-|--------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
-| [`get_backend`](_autosummary/denote.registry.html.md#denote.registry.get_backend)(name)                         | Get a backend's config and lazily-loaded adapter.                   |
-| [`get_config`](_autosummary/denote.registry.html.md#denote.registry.get_config)(name)                          | Get a backend's config without loading its adapter.                 |
-| [`get_default_backend`](_autosummary/denote.registry.html.md#denote.registry.get_default_backend)(task)                 | Return the name of the backend that runs `task` when none is named. |
-| [`list_backends`](_autosummary/denote.registry.html.md#denote.registry.list_backends)([task])                     | List registered backends, optionally filtered by task.              |
-| [`register_backend`](_autosummary/denote.registry.html.md#denote.registry.register_backend)(name, config[, adapter]) | Register a backend (for third-party plugins).                       |
+| [`clear_registry`](_autosummary/denote.registry.html.md#denote.registry.clear_registry)()                          | Clear all registered backends.                                              |
+|--------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| [`get_backend`](_autosummary/denote.registry.html.md#denote.registry.get_backend)(name)                         | Get a backend's config and lazily-loaded adapter.                           |
+| [`get_config`](_autosummary/denote.registry.html.md#denote.registry.get_config)(name)                          | Get a backend's config without loading its adapter.                         |
+| [`get_default_backend`](_autosummary/denote.registry.html.md#denote.registry.get_default_backend)(task)                 | Return the name of the backend that runs `task` when none is named.         |
+| [`list_backends`](_autosummary/denote.registry.html.md#denote.registry.list_backends)([task])                     | List registered backends, optionally filtered by task.                      |
+| [`register_backend`](_autosummary/denote.registry.html.md#denote.registry.register_backend)(name, config[, adapter]) | Register a backend (for third-party plugins).                               |
+| [`tool_import`](_autosummary/denote.registry.html.md#denote.registry.tool_import)(name, \*[, pip_install])      | Around the import of backend `name`'s tool: a failure says what to install. |
 
 ### denote.registry.clear_registry()
 
@@ -2659,6 +2665,15 @@ Register a backend (for third-party plugins).
     lazily from the module path if available.
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `commercial_use` is not a known value.
+
+### denote.registry.tool_import(name, `*`, pip_install=None)
+
+Around the import of backend `name`’s tool: a failure says what to install.
+
+That is `pip_install`, by default the config’s: requirements with spaces between them.
+
+Adapters import their tool only when they run, so each does it inside this. The error
+keeps its kind (`ModuleNotFoundError` when the module is not there) and its `name`.
 
 
 # _autosummary/denote.services.html.md
@@ -2737,8 +2752,9 @@ that take bounded lengths (`chunked_apply`).
 
 ### Functions
 
-| [`channels_first`](_autosummary/denote.util.html.md#denote.util.channels_first)(y)                            | A multichannel array as `(channels, frames)`, whichever way it came.                                                                        |
+| [`audio_file`](_autosummary/denote.util.html.md#denote.util.audio_file)(audio, \*[, sr])                  | `audio` as a file path while the block runs.                                                                                                |
 |-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| [`channels_first`](_autosummary/denote.util.html.md#denote.util.channels_first)(y)                            | A multichannel array as `(channels, frames)`, whichever way it came.                                                                        |
 | [`chunk_bounds`](_autosummary/denote.util.html.md#denote.util.chunk_bounds)(n, \*, segment, overlap)        | `(start, end)` of the chunks that cover `n` frames, `segment` long and overlapping by at least `overlap`.                                   |
 | [`chunked_apply`](_autosummary/denote.util.html.md#denote.util.chunked_apply)(fn, x, \*, segment, overlap)   | Apply `fn` to overlapping chunks of `x` along its last axis and overlap-add the results, so `fn` only ever sees `segment` frames at a time. |
 | [`cqt_chroma`](_autosummary/denote.util.html.md#denote.util.cqt_chroma)(y, sr, \*[, hop_length])          | Constant-Q chroma `(12, frames)` of a mono signal, as librosa returns it.                                                                   |
@@ -2755,6 +2771,16 @@ every chroma path in denote (align, compare, get_key) loads at this rate.
 ### denote.util.DFLT_CHROMA_HOP *= 512*
 
 Hop between chroma frames, in samples (librosa’s default).
+
+### denote.util.audio_file(audio, `*`, sr=None)
+
+`audio` as a file path while the block runs.
+
+A path is given back as it is (and never deleted); an array is written to a temporary
+WAV file, deleted at the end.
+
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 ### denote.util.channels_first(y)
 
@@ -2832,7 +2858,8 @@ below about 8.2 kHz librosa refuses the transform.
 Ensure audio is available as a file path.
 
 If audio is already a path, return it as a string.
-If it’s an array, write to a temporary WAV file and return the path.
+If it’s an array, write to a temporary WAV file and return the path; the file is the
+caller’s to delete (`audio_file` does it).
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -3099,18 +3126,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-29 20:16 UTC** from commit 0ac0b8f on branch main, for **denote 0.0.21** (from pyproject.toml).
+This documentation was built on **2026-12-29 20:19 UTC** from commit 2c4aced on branch main, for **denote 0.0.21** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.21) is behind the latest release on PyPI (0.0.22): `pip install denote` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 0ac0b8f768accae3b4aeb995c92d398a50028c8c |
+| Commit              | 2c4aced8fefbf9f9977268d9f926fe890447e7ad |
 | Branch              | main                                     |
-| Tags at this commit | 0.0.21                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/denote     |
 
@@ -3119,9 +3148,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/denote                                                             |
-| Run          | 52604533346                                                                   |
+| Run          | 52605234012                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 1921cfea37fcb16dccd58909d4b0749188cfb39b (in the history of the built commit) |
+| Event commit | 2c4aced8fefbf9f9977268d9f926fe890447e7ad (in the history of the built commit) |
 
 ## Tools
 
@@ -3146,13 +3175,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.21, the same as the documented version.
+Latest release: 0.0.22, newer than the documented version (0.0.21).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/denote && cd denote
-git checkout 0ac0b8f768accae3b4aeb995c92d398a50028c8c
+git checkout 2c4aced8fefbf9f9977268d9f926fe890447e7ad
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

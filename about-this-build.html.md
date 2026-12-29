@@ -1,17 +1,19 @@
 # About this build
 
-This documentation was built on **2026-12-29 20:16 UTC** from commit 0ac0b8f on branch main, for **denote 0.0.21** (from pyproject.toml).
+This documentation was built on **2026-12-29 20:19 UTC** from commit 2c4aced on branch main, for **denote 0.0.21** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.21) is behind the latest release on PyPI (0.0.22): `pip install denote` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 0ac0b8f768accae3b4aeb995c92d398a50028c8c |
+| Commit              | 2c4aced8fefbf9f9977268d9f926fe890447e7ad |
 | Branch              | main                                     |
-| Tags at this commit | 0.0.21                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/denote     |
 
@@ -20,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/denote                                                             |
-| Run          | 52604533346                                                                   |
+| Run          | 52605234012                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 1921cfea37fcb16dccd58909d4b0749188cfb39b (in the history of the built commit) |
+| Event commit | 2c4aced8fefbf9f9977268d9f926fe890447e7ad (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.21, the same as the documented version.
+Latest release: 0.0.22, newer than the documented version (0.0.21).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/denote && cd denote
-git checkout 0ac0b8f768accae3b4aeb995c92d398a50028c8c
+git checkout 2c4aced8fefbf9f9977268d9f926fe890447e7ad
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

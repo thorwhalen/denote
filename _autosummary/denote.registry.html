@@ -151,6 +151,9 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#denote.registry.register_backend" title="denote.registry.register_backend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_backend</span></code></a>(name, config[, adapter])</p></td>
 <td><p>Register a backend (for third-party plugins).</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#denote.registry.tool_import" title="denote.registry.tool_import"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tool_import</span></code></a>(name, *[, pip_install])</p></td>
+<td><p>Around the import of backend <code class="docutils literal notranslate"><span class="pre">name</span></code>'s tool: a failure says what to install.</p></td>
+</tr>
 </tbody>
 </table>
 <dl class="py function">
@@ -232,6 +235,16 @@ lazily from the module path if available.</p></li>
 </dd>
 </dl>
 </dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="denote.registry.tool_import">
+<span class="sig-prename descclassname"><span class="pre">denote.registry.</span></span><span class="sig-name descname"><span class="pre">tool_import</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">pip_install</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/denote/registry.html#tool_import"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#denote.registry.tool_import" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#denote.registry.tool_import'">¶</a></dt>
+<dd><p>Around the import of backend <code class="docutils literal notranslate"><span class="pre">name</span></code>’s tool: a failure says what to install.</p>
+<p>That is <code class="docutils literal notranslate"><span class="pre">pip_install</span></code>, by default the config’s: requirements with spaces between them.</p>
+<p>Adapters import their tool only when they run, so each does it inside this. The error
+keeps its kind (<code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError</span></code> when the module is not there) and its <code class="docutils literal notranslate"><span class="pre">name</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
 </section>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
@@ -242,6 +255,7 @@ lazily from the module path if available.</p></li>
 <li><a :data-current="activeSection === '#denote.registry.get_default_backend'" class="reference internal" href="#denote.registry.get_default_backend"><code class="docutils literal notranslate"><span class="pre">get_default_backend()</span></code></a></li>
 <li><a :data-current="activeSection === '#denote.registry.list_backends'" class="reference internal" href="#denote.registry.list_backends"><code class="docutils literal notranslate"><span class="pre">list_backends()</span></code></a></li>
 <li><a :data-current="activeSection === '#denote.registry.register_backend'" class="reference internal" href="#denote.registry.register_backend"><code class="docutils literal notranslate"><span class="pre">register_backend()</span></code></a></li>
+<li><a :data-current="activeSection === '#denote.registry.tool_import'" class="reference internal" href="#denote.registry.tool_import"><code class="docutils literal notranslate"><span class="pre">tool_import()</span></code></a></li>
 </ul>
 </div>
 </aside>
