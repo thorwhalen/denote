@@ -52,8 +52,10 @@ def _discover_backends():
 
 
 @contextmanager
-def tool_import(name: str):
+def tool_import(name: str, *, pip_install: Optional[str] = None):
     """Around the import of backend ``name``'s tool: a failure says what to install.
+
+    That is ``pip_install``, by default the config's: requirements with spaces between them.
 
     Adapters import their tool only when they run, so each does it inside this. The error
     keeps its kind (``ModuleNotFoundError`` when the module is not there) and its ``name``.
@@ -64,9 +66,13 @@ def tool_import(name: str):
         kind = (
             ModuleNotFoundError if isinstance(e, ModuleNotFoundError) else ImportError
         )
-        pip_install = get_config(name).get("pip_install", name)
+        requirements = (
+            pip_install or get_config(name).get("pip_install", name)
+        ).split()
+        # quoted, as a shell reads the > of a version bound as a redirection
+        what = " ".join(f'"{r}"' if set(r) & set("<>=[") else r for r in requirements)
         raise kind(
-            f"Backend '{name}' requires: pip install {pip_install}\nOriginal error: {e}",
+            f"Backend '{name}' requires: pip install {what}\nOriginal error: {e}",
             name=e.name,
             path=e.path,
         ) from e

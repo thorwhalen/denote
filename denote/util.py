@@ -2,7 +2,7 @@
 that take bounded lengths (``chunked_apply``)."""
 
 import os
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from typing import Callable, Iterator, List, Optional, Tuple, Union
 from pathlib import Path
 
@@ -174,7 +174,8 @@ def audio_file(
         yield path
     finally:
         if not isinstance(audio, (str, Path)):
-            os.unlink(path)
+            with suppress(OSError):  # gone already, or still open on Windows
+                os.unlink(path)
 
 
 def chunk_bounds(n: int, *, segment: int, overlap: int) -> List[Tuple[int, int]]:

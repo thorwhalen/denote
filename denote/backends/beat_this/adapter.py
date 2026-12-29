@@ -18,6 +18,9 @@ def _load(checkpoint_path: str, device: str, dbn: bool, float16: bool):
     """A ``beat_this.inference.Audio2Beats``: ``(signal, sr) -> (beats, downbeats)``."""
     with tool_import("beat_this"):
         from beat_this.inference import Audio2Beats
+    if dbn:  # beat_this imports it for this option only
+        with tool_import("beat_this", pip_install="madmom"):
+            import madmom  # noqa: F401
 
     return Audio2Beats(
         checkpoint_path=checkpoint_path, device=device, dbn=dbn, float16=float16
