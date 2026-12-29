@@ -182,13 +182,16 @@ chord list (chord-sequence-to-audio alignment: <em>when</em> each chord happens)
 <tr class="row-even"><td><p><a class="reference internal" href="#denote.chords.emissions" title="denote.chords.emissions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">emissions</span></code></a>(chroma, templates[, level_db, ...])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(frames,</span> <span class="pre">K</span> <span class="pre">+</span> <span class="pre">1)</span></code> normalised likelihoods <code class="docutils literal notranslate"><span class="pre">exp(kappa</span> <span class="pre">*</span> <span class="pre">cosine)</span></code>; the last column is the no-chord state: a fixed cosine <code class="docutils literal notranslate"><span class="pre">no_chord_cos</span></code> (a frame is a chord only when some template matches better; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the cosine with flat chroma instead, which log compression makes far too high), and it wins in frames more than <code class="docutils literal notranslate"><span class="pre">gate_db</span></code> below the loudest so far.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#denote.chords.parse_chord_label" title="denote.chords.parse_chord_label"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_chord_label</span></code></a>(label)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#denote.chords.frame_starts" title="denote.chords.frame_starts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frame_starts</span></code></a>(n_samples, frame_length, hop)</p></td>
+<td><p>The first sample of each whole frame, frame <code class="docutils literal notranslate"><span class="pre">t</span></code> starting at <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">*</span> <span class="pre">hop</span></code> rounded.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#denote.chords.parse_chord_label" title="denote.chords.parse_chord_label"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_chord_label</span></code></a>(label)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(harte_label,</span> <span class="pre">root_pc,</span> <span class="pre">intervals)</span></code> of a chord given as Harte (<code class="docutils literal notranslate"><span class="pre">A:min7</span></code>) or in common symbols (<code class="docutils literal notranslate"><span class="pre">F#m</span></code>, <code class="docutils literal notranslate"><span class="pre">Bb</span></code>; sevenths and the like need <code class="docutils literal notranslate"><span class="pre">chordsym</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#denote.chords.path_to_segments" title="denote.chords.path_to_segments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">path_to_segments</span></code></a>(path, labels, *, hop_s[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#denote.chords.path_to_segments" title="denote.chords.path_to_segments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">path_to_segments</span></code></a>(path, labels, *, hop_s[, ...])</p></td>
 <td><p>Run-length the per-frame path into <code class="docutils literal notranslate"><span class="pre">[{start,</span> <span class="pre">end,</span> <span class="pre">label}]</span></code> (frame <code class="docutils literal notranslate"><span class="pre">t</span></code> spans <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">*</span> <span class="pre">hop_s</span></code> +- half a hop).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#denote.chords.peaks_chroma" title="denote.chords.peaks_chroma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">peaks_chroma</span></code></a>(y, sr, *[, window_s, hop_s, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#denote.chords.peaks_chroma" title="denote.chords.peaks_chroma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">peaks_chroma</span></code></a>(y, sr, *[, window_s, hop_s, ...])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(chroma</span> <span class="pre">(frames,</span> <span class="pre">12),</span> <span class="pre">level_db</span> <span class="pre">(frames,))</span></code> from spectral peaks only (HPCP-like).</p></td>
 </tr>
 </tbody>
@@ -292,6 +295,23 @@ makes far too high), and it wins in frames more than <code class="docutils liter
 </dl>
 </dd></dl>
 <dl class="py function">
+<dt class="sig sig-object py" id="denote.chords.frame_starts">
+<span class="sig-prename descclassname"><span class="pre">denote.chords.</span></span><span class="sig-name descname"><span class="pre">frame_starts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_samples</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frame_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hop</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/denote/chords.html#frame_starts"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#denote.chords.frame_starts" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#denote.chords.frame_starts'">¶</a></dt>
+<dd><p>The first sample of each whole frame, frame <code class="docutils literal notranslate"><span class="pre">t</span></code> starting at <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">*</span> <span class="pre">hop</span></code> rounded.</p>
+<p><code class="docutils literal notranslate"><span class="pre">hop</span></code> may be fractional (seconds times a rate rarely gives whole samples): each start is
+rounded by itself, so the frames stay within half a sample of <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">*</span> <span class="pre">hop</span></code> however long the
+signal, where a hop rounded once would drift.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">frame_starts</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">2.6</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span id="line-2"><span class="go">[0, 3, 5, 8]</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
 <dt class="sig sig-object py" id="denote.chords.parse_chord_label">
 <span class="sig-prename descclassname"><span class="pre">denote.chords.</span></span><span class="sig-name descname"><span class="pre">parse_chord_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/denote/chords.html#parse_chord_label"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#denote.chords.parse_chord_label" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#denote.chords.parse_chord_label'">¶</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(harte_label,</span> <span class="pre">root_pc,</span> <span class="pre">intervals)</span></code> of a chord given as Harte (<code class="docutils literal notranslate"><span class="pre">A:min7</span></code>) or in common
@@ -340,6 +360,7 @@ weighted by <code class="docutils literal notranslate"><span class="pre">cos^2</
 <li><a :data-current="activeSection === '#denote.chords.decode_chords'" class="reference internal" href="#denote.chords.decode_chords"><code class="docutils literal notranslate"><span class="pre">decode_chords()</span></code></a></li>
 <li><a :data-current="activeSection === '#denote.chords.default_vocabulary'" class="reference internal" href="#denote.chords.default_vocabulary"><code class="docutils literal notranslate"><span class="pre">default_vocabulary()</span></code></a></li>
 <li><a :data-current="activeSection === '#denote.chords.emissions'" class="reference internal" href="#denote.chords.emissions"><code class="docutils literal notranslate"><span class="pre">emissions()</span></code></a></li>
+<li><a :data-current="activeSection === '#denote.chords.frame_starts'" class="reference internal" href="#denote.chords.frame_starts"><code class="docutils literal notranslate"><span class="pre">frame_starts()</span></code></a></li>
 <li><a :data-current="activeSection === '#denote.chords.parse_chord_label'" class="reference internal" href="#denote.chords.parse_chord_label"><code class="docutils literal notranslate"><span class="pre">parse_chord_label()</span></code></a></li>
 <li><a :data-current="activeSection === '#denote.chords.path_to_segments'" class="reference internal" href="#denote.chords.path_to_segments"><code class="docutils literal notranslate"><span class="pre">path_to_segments()</span></code></a></li>
 <li><a :data-current="activeSection === '#denote.chords.peaks_chroma'" class="reference internal" href="#denote.chords.peaks_chroma"><code class="docutils literal notranslate"><span class="pre">peaks_chroma()</span></code></a></li>
@@ -356,7 +377,7 @@ weighted by <code class="docutils literal notranslate"><span class="pre">cos^2</
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=2fd7553c"></script>
+<script src="../_static/documentation_options.js?v=a11416ff"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

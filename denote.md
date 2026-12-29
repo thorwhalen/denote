@@ -1,4 +1,4 @@
-> built 2026-12-27 05:29 UTC from cfa6bd3 (main) · denote 0.0.19. Details: build_info.json
+> built 2026-12-29 20:16 UTC from 0ac0b8f (main) · denote 0.0.21. Details: build_info.json
 
 # index.html.md
 
@@ -1139,7 +1139,8 @@ Estimate pitch from audio using pYIN.
   * **audio** – File path or numpy array.
   * **sr** – Sample rate (required if audio is an array).
   * **\*\*kwargs** – Normalized parameters (min_frequency, max_frequency,
-    hop_length, frame_length).
+    hop_length, frame_length). Without `hop_length` the hop is a
+    quarter of `frame_length`.
 * **Returns:**
   PitchResult with .times, .frequencies, .confidence fields.
 
@@ -1812,6 +1813,7 @@ Labels are Harte syntax (`C:maj`, `A:min7`, `N` for no chord), the vocabulary of
 | [`decode_chords`](_autosummary/denote.chords.html.md#denote.chords.decode_chords)(chroma[, level_db, ...])              | `(path, states)`: the state index per frame and the Harte labels (`N` last).                                                                                                                                                                                                                                                                                     |
 | [`default_vocabulary`](_autosummary/denote.chords.html.md#denote.chords.default_vocabulary)([qualities])                     | Every root x quality as Harte labels, qualities outermost (<br/><br/>```<br/>``<br/>```<br/><br/>C:maj .                                                                                                                                                                                                                                                         |
 | [`emissions`](_autosummary/denote.chords.html.md#denote.chords.emissions)(chroma, templates[, level_db, ...])       | `(frames, K + 1)` normalised likelihoods `exp(kappa * cosine)`; the last column is the no-chord state: a fixed cosine `no_chord_cos` (a frame is a chord only when some template matches better; `None` uses the cosine with flat chroma instead, which log compression makes far too high), and it wins in frames more than `gate_db` below the loudest so far. |
+| [`frame_starts`](_autosummary/denote.chords.html.md#denote.chords.frame_starts)(n_samples, frame_length, hop)          | The first sample of each whole frame, frame `t` starting at `t * hop` rounded.                                                                                                                                                                                                                                                                                   |
 | [`parse_chord_label`](_autosummary/denote.chords.html.md#denote.chords.parse_chord_label)(label)                            | `(harte_label, root_pc, intervals)` of a chord given as Harte (`A:min7`) or in common symbols (`F#m`, `Bb`; sevenths and the like need `chordsym`).                                                                                                                                                                                                              |
 | [`path_to_segments`](_autosummary/denote.chords.html.md#denote.chords.path_to_segments)(path, labels, \*, hop_s[, ...])    | Run-length the per-frame path into `[{start, end, label}]` (frame `t` spans `t * hop_s` +- half a hop).                                                                                                                                                                                                                                                          |
 | [`peaks_chroma`](_autosummary/denote.chords.html.md#denote.chords.peaks_chroma)(y, sr, \*[, window_s, hop_s, ...])     | `(chroma (frames, 12), level_db (frames,))` from spectral peaks only (HPCP-like).                                                                                                                                                                                                                                                                                |
@@ -1891,6 +1893,22 @@ Every root x quality as Harte labels, qualities outermost (`C:maj ... B:maj, C:m
 no-chord state: a fixed cosine `no_chord_cos` (a frame is a chord only when some template
 matches better; `None` uses the cosine with flat chroma instead, which log compression
 makes far too high), and it wins in frames more than `gate_db` below the loudest so far.
+
+* **Return type:**
+  `ndarray`
+
+### denote.chords.frame_starts(n_samples, frame_length, hop)
+
+The first sample of each whole frame, frame `t` starting at `t * hop` rounded.
+
+`hop` may be fractional (seconds times a rate rarely gives whole samples): each start is
+rounded by itself, so the frames stay within half a sample of `t * hop` however long the
+signal, where a hop rounded once would drift.
+
+```pycon
+>>> frame_starts(12, 4, 2.6).tolist()
+[0, 3, 5, 8]
+```
 
 * **Return type:**
   `ndarray`
@@ -3081,20 +3099,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-27 05:29 UTC** from commit cfa6bd3 on branch main, for **denote 0.0.19** (from pyproject.toml).
+This documentation was built on **2026-12-29 20:16 UTC** from commit 0ac0b8f on branch main, for **denote 0.0.21** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.19) is behind the latest release on PyPI (0.0.20): `pip install denote` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | cfa6bd3bf3fdd6b51ed1162be9d1d40496eeb1fb |
+| Commit              | 0ac0b8f768accae3b4aeb995c92d398a50028c8c |
 | Branch              | main                                     |
-| Tags at this commit | none                                     |
+| Tags at this commit | 0.0.21                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/denote     |
 
@@ -3103,15 +3119,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/denote                                                             |
-| Run          | 52062729255                                                                   |
+| Run          | 52604533346                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | cfa6bd3bf3fdd6b51ed1162be9d1d40496eeb1fb (in the history of the built commit) |
+| Event commit | 1921cfea37fcb16dccd58909d4b0749188cfb39b (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.32  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -3130,14 +3146,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.20, newer than the documented version (0.0.19).
+Latest release: 0.0.21, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/denote && cd denote
-git checkout cfa6bd3bf3fdd6b51ed1162be9d1d40496eeb1fb
-pip install "epythet==0.2.32"
+git checkout 0ac0b8f768accae3b4aeb995c92d398a50028c8c
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

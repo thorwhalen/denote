@@ -21,6 +21,7 @@ Estimate pitch from audio using pYIN.
   * **audio** – File path or numpy array.
   * **sr** – Sample rate (required if audio is an array).
   * **\*\*kwargs** – Normalized parameters (min_frequency, max_frequency,
-    hop_length, frame_length).
+    hop_length, frame_length). Without `hop_length` the hop is a
+    quarter of `frame_length`.
 * **Returns:**
   PitchResult with .times, .frequencies, .confidence fields.

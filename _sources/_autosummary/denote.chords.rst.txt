@@ -22,6 +22,7 @@ denote.chords
       decode_chords
       default_vocabulary
       emissions
+      frame_starts
       parse_chord_label
       path_to_segments
       peaks_chroma

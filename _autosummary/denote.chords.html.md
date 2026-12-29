@@ -37,6 +37,7 @@ Labels are Harte syntax (`C:maj`, `A:min7`, `N` for no chord), the vocabulary of
 | [`decode_chords`](#denote.chords.decode_chords)(chroma[, level_db, ...])              | `(path, states)`: the state index per frame and the Harte labels (`N` last).                                                                                                                                                                                                                                                                                     |
 | [`default_vocabulary`](#denote.chords.default_vocabulary)([qualities])                     | Every root x quality as Harte labels, qualities outermost (<br/><br/>```<br/>``<br/>```<br/><br/>C:maj .                                                                                                                                                                                                                                                         |
 | [`emissions`](#denote.chords.emissions)(chroma, templates[, level_db, ...])       | `(frames, K + 1)` normalised likelihoods `exp(kappa * cosine)`; the last column is the no-chord state: a fixed cosine `no_chord_cos` (a frame is a chord only when some template matches better; `None` uses the cosine with flat chroma instead, which log compression makes far too high), and it wins in frames more than `gate_db` below the loudest so far. |
+| [`frame_starts`](#denote.chords.frame_starts)(n_samples, frame_length, hop)          | The first sample of each whole frame, frame `t` starting at `t * hop` rounded.                                                                                                                                                                                                                                                                                   |
 | [`parse_chord_label`](#denote.chords.parse_chord_label)(label)                            | `(harte_label, root_pc, intervals)` of a chord given as Harte (`A:min7`) or in common symbols (`F#m`, `Bb`; sevenths and the like need `chordsym`).                                                                                                                                                                                                              |
 | [`path_to_segments`](#denote.chords.path_to_segments)(path, labels, \*, hop_s[, ...])    | Run-length the per-frame path into `[{start, end, label}]` (frame `t` spans `t * hop_s` +- half a hop).                                                                                                                                                                                                                                                          |
 | [`peaks_chroma`](#denote.chords.peaks_chroma)(y, sr, \*[, window_s, hop_s, ...])     | `(chroma (frames, 12), level_db (frames,))` from spectral peaks only (HPCP-like).                                                                                                                                                                                                                                                                                |
@@ -116,6 +117,22 @@ Every root x quality as Harte labels, qualities outermost (`C:maj ... B:maj, C:m
 no-chord state: a fixed cosine `no_chord_cos` (a frame is a chord only when some template
 matches better; `None` uses the cosine with flat chroma instead, which log compression
 makes far too high), and it wins in frames more than `gate_db` below the loudest so far.
+
+* **Return type:**
+  `ndarray`
+
+### denote.chords.frame_starts(n_samples, frame_length, hop)
+
+The first sample of each whole frame, frame `t` starting at `t * hop` rounded.
+
+`hop` may be fractional (seconds times a rate rarely gives whole samples): each start is
+rounded by itself, so the frames stay within half a sample of `t * hop` however long the
+signal, where a hop rounded once would drift.
+
+```pycon
+>>> frame_starts(12, 4, 2.6).tolist()
+[0, 3, 5, 8]
+```
 
 * **Return type:**
   `ndarray`
